@@ -1,0 +1,5567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,
+initial-scale=1.0,
+maximum-scale=1.0,
+user-scalable=no">
+
+<meta name="theme-color" content="#000000">
+
+<title>BLACK QUEST</title>
+
+<style>
+
+/* ==================================================
+   기본
+================================================== */
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: #000;
+    color: #fff;
+
+    font-family:
+        monospace,
+        "Courier New",
+        sans-serif;
+
+    image-rendering: pixelated;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+button {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 100%;
+    min-height: 52px;
+
+    margin: 6px 0;
+    padding: 12px 8px;
+
+    background: #000;
+    color: #fff;
+
+    border: 2px solid #fff;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    touch-action: manipulation;
+}
+
+button:active {
+    background: #fff;
+    color: #000;
+
+    transform: translateY(2px);
+}
+
+button:disabled {
+    color: #555;
+    border-color: #555;
+}
+
+input {
+    width: 100%;
+
+    padding: 14px;
+
+    background: #000;
+    color: #fff;
+
+    border: 2px solid #fff;
+
+    font-size: 16px;
+
+    outline: none;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+
+    min-height: 100vh;
+
+    margin: auto;
+    padding: 14px;
+
+    overflow: hidden;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+h1,
+h2,
+h3 {
+    text-align: center;
+}
+
+h1 {
+    font-size: 30px;
+    letter-spacing: 3px;
+}
+
+h2 {
+    font-size: 22px;
+}
+
+h3 {
+    font-size: 18px;
+}
+
+.box {
+    border: 2px solid #fff;
+
+    padding: 12px;
+
+    margin: 10px 0;
+}
+
+.center {
+    text-align: center;
+}
+
+.small {
+    font-size: 12px;
+}
+
+.info {
+    line-height: 1.8;
+}
+
+.stat {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 7px 0;
+
+    border-bottom: 1px dotted #555;
+}
+
+.stat:last-child {
+    border-bottom: none;
+}
+
+
+/* ==================================================
+   HP / MP 바
+================================================== */
+
+.bar {
+    width: 100%;
+    height: 18px;
+
+    margin: 5px 0 10px;
+
+    border: 2px solid #fff;
+}
+
+.fill {
+    height: 100%;
+    background: #fff;
+
+    transition:
+        width 0.25s ease;
+}
+
+
+/* ==================================================
+   전투
+================================================== */
+
+.battle-stage {
+    position: relative;
+
+    min-height: 350px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.battle-character {
+    min-height: 125px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.sprite {
+    white-space: pre;
+
+    text-align: center;
+
+    font-size: 7px;
+    line-height: 7px;
+
+    min-height: 105px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nameplate {
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.damage-number {
+    position: absolute;
+
+    left: 50%;
+
+    font-size: 25px;
+    font-weight: bold;
+
+    z-index: 50;
+
+    pointer-events: none;
+
+    animation:
+        damageFloat 0.7s ease-out forwards;
+}
+
+@keyframes damageFloat {
+
+    0% {
+        opacity: 1;
+
+        transform:
+            translate(-50%, 0)
+            scale(1);
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -55px)
+            scale(1.25);
+    }
+}
+
+.hit-word {
+    position: absolute;
+
+    left: 50%;
+    top: 43%;
+
+    font-size: 27px;
+    font-weight: bold;
+
+    z-index: 60;
+
+    pointer-events: none;
+
+    animation:
+        hitWord 0.55s ease-out forwards;
+}
+
+@keyframes hitWord {
+
+    0% {
+        opacity: 1;
+
+        transform:
+            translate(-50%, -50%)
+            scale(.7);
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+            translate(-50%, -100%)
+            scale(1.35);
+    }
+}
+
+
+/* 적 피격 */
+
+.enemy-hit {
+    animation:
+        enemyShake 0.22s;
+}
+
+@keyframes enemyShake {
+
+    0% {
+        transform: translateX(0);
+        filter: invert(0);
+    }
+
+    25% {
+        transform: translateX(-8px);
+        filter: invert(1);
+    }
+
+    50% {
+        transform: translateX(8px);
+        filter: invert(0);
+    }
+
+    75% {
+        transform: translateX(-5px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+
+/* 플레이어 피격 */
+
+.player-hit {
+    animation:
+        playerShake 0.3s;
+}
+
+@keyframes playerShake {
+
+    0% {
+        transform: translateX(0);
+    }
+
+    20% {
+        transform: translateX(-8px);
+    }
+
+    40% {
+        transform: translateX(8px);
+    }
+
+    60% {
+        transform: translateX(-6px);
+    }
+
+    80% {
+        transform: translateX(6px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+
+/* ==================================================
+   전투 로그
+================================================== */
+
+.log {
+    height: 150px;
+
+    overflow-y: auto;
+
+    border: 2px solid #fff;
+
+    padding: 9px;
+
+    font-size: 13px;
+
+    white-space: pre-line;
+
+    line-height: 1.5;
+
+    scrollbar-width: thin;
+}
+
+
+/* ==================================================
+   선택 메뉴
+================================================== */
+
+.menu {
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 6px;
+}
+
+.menu button {
+    margin: 0;
+}
+
+
+/* ==================================================
+   엔딩
+================================================== */
+
+#endingScreen {
+    min-height: 100vh;
+
+    overflow: hidden;
+
+    position: relative;
+}
+
+.credit {
+    min-height: 100vh;
+
+    text-align: center;
+
+    padding-top: 100vh;
+
+    animation:
+        credits 18s linear forwards;
+}
+
+@keyframes credits {
+
+    from {
+        transform: translateY(0);
+    }
+
+    to {
+        transform: translateY(-180vh);
+    }
+}
+
+
+/* ==================================================
+   모바일
+================================================== */
+
+@media (max-width: 380px) {
+
+    .container {
+        padding: 10px;
+    }
+
+    button {
+        min-height: 48px;
+        font-size: 15px;
+    }
+
+    .sprite {
+        font-size: 6px;
+        line-height: 6px;
+    }
+
+    .battle-stage {
+        min-height: 320px;
+    }
+}
+
+
+.intent{min-height:2.6em;text-align:center;font-size:12px;line-height:1.35;margin-top:3px}
+#battleScreen.locked #battleMenu,#battleScreen.locked #attackChoice,
+#battleScreen.locked #skillChoice,#battleScreen.locked #bagPanel{opacity:.4;pointer-events:none}
+#battleMenu button:last-child{grid-column:1/-1}
+
+/* 공격 모션 / 이펙트 */
+.fx{position:absolute;pointer-events:none;z-index:70;mix-blend-mode:difference}
+.fx-slash{width:120px;height:6px;background:#fff;animation:fxSlash .32s steps(5) forwards}
+@keyframes fxSlash{
+0%{transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(0);opacity:1}
+60%{transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(1);opacity:1}
+100%{transform:translate(-50%,-50%) rotate(var(--rot)) scaleX(1);opacity:0}}
+.fx-cross{width:0;height:0;animation:fxCross .4s steps(6) forwards}
+.fx-cross::before,.fx-cross::after{content:"";position:absolute;left:-70px;top:-5px;width:140px;height:10px;background:#fff}
+.fx-cross::before{transform:rotate(40deg)}
+.fx-cross::after{transform:rotate(-40deg)}
+@keyframes fxCross{0%{transform:scale(.2);opacity:1}50%{transform:scale(1.1);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.fx-burst{width:20px;height:20px;border:5px solid #fff;border-radius:50%;background:#fff;animation:fxBurst .45s steps(6) forwards}
+@keyframes fxBurst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}40%{background:transparent}100%{transform:translate(-50%,-50%) scale(6);opacity:0;background:transparent}}
+.lunge-up{animation:lungeUp .32s ease-out}
+.lunge-down{animation:lungeDown .32s ease-out}
+@keyframes lungeUp{0%{transform:translateY(0)}40%{transform:translateY(-42px)}100%{transform:translateY(0)}}
+@keyframes lungeDown{0%{transform:translateY(0)}40%{transform:translateY(42px)}100%{transform:translateY(0)}}
+.cast{animation:castPulse .45s steps(6)}
+@keyframes castPulse{0%{transform:scale(1)}50%{transform:scale(1.15);filter:invert(1)}100%{transform:scale(1)}}
+
+.fx{image-rendering:pixelated}
+.recoil{animation:recoil .3s steps(6)}
+@keyframes recoil{0%{transform:translateX(0);filter:invert(1)}17%{transform:translateX(-9px);filter:none}34%{transform:translateX(8px);filter:invert(1)}51%{transform:translateX(-6px);filter:none}68%{transform:translateX(4px)}100%{transform:translateX(0)}}
+
+/* 궁극기 컷신 */
+#ultCut{--c:#fff}
+.ult-lines{position:absolute;inset:-60%;background:repeating-conic-gradient(var(--c) 0 3deg,transparent 3deg 10deg);opacity:.28;animation:ultSpin 7s linear infinite}
+@keyframes ultSpin{to{transform:rotate(360deg)}}
+.ult-bar{position:absolute;left:0;right:0;height:14%;background:#000;z-index:2;border:0 solid var(--c)}
+.ult-bar.top{top:0;border-bottom-width:3px;animation:ultBarT .4s ease-out both}
+.ult-bar.bot{bottom:0;border-top-width:3px;animation:ultBarB .4s ease-out both}
+@keyframes ultBarT{from{transform:translateY(-100%)}to{transform:none}}
+@keyframes ultBarB{from{transform:translateY(100%)}to{transform:none}}
+.ult-sprite{position:relative;z-index:1;margin-top:-6%;filter:drop-shadow(0 0 14px var(--c));animation:ultZoom 2.2s ease-out both}
+@keyframes ultZoom{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(1.2)}}
+.ult-title{position:relative;z-index:3;margin-top:14px;font:900 clamp(26px,9vw,60px) sans-serif;letter-spacing:.1em;text-align:center;opacity:0;text-shadow:0 0 14px currentColor,3px 3px 0 #000,5px 0 rgba(255,0,60,.7),-5px 0 rgba(0,200,255,.7);animation:ultTitle .45s 1s both,ultJit .2s 1.5s steps(1) infinite}
+@keyframes ultTitle{0%{transform:scale(3.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.ult-sub{position:relative;z-index:3;margin-top:4px;font:700 clamp(14px,4vw,22px) sans-serif;color:#fff;opacity:0;animation:ultTitle .4s 1.3s both}
+.ult-flash{position:absolute;inset:0;background:#fff;z-index:4;opacity:0;animation:ultFlash .3s 2.5s forwards}
+@keyframes ultFlash{to{opacity:1}}
+
+/* 캐릭터 아이들 모션 */
+canvas[class*="idle-"]{image-rendering:pixelated;transform-origin:50% 100%}
+.idle-bob{animation:idleBob 1s steps(1) infinite}
+@keyframes idleBob{0%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.idle-squash{animation:idleSquash 1.1s ease-in-out infinite}
+@keyframes idleSquash{0%,100%{transform:scale(1.06,.92)}50%{transform:scale(.95,1.07)}}
+.idle-breathe{animation:idleBreathe 1.8s ease-in-out infinite}
+@keyframes idleBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,1.045)}}
+.idle-flap{animation:idleFlap 1.3s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes idleFlap{0%,100%{transform:scale(1,1)}50%{transform:scale(1.07,.97)}}
+.idle-float{animation:idleFloat 2.2s ease-in-out infinite}
+@keyframes idleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.idle-float.idle-aura{animation:idleFloat 1.4s ease-in-out infinite,auraGlow .9s ease-in-out infinite}
+@keyframes auraGlow{0%,100%{filter:drop-shadow(0 0 3px #f44)}50%{filter:drop-shadow(0 0 12px #f44)}}
+.idle-hover{animation:idleHover 2.4s ease-in-out infinite}
+@keyframes idleHover{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+.idle-sneak{animation:idleSneak .8s ease-in-out infinite}
+@keyframes idleSneak{0%,100%{transform:translateX(-3px) scaleY(.97)}50%{transform:translateX(3px) scaleY(1)}}
+.idle-bounce{animation:idleBounce .7s ease-in-out infinite}
+@keyframes idleBounce{0%,100%{transform:translateY(0) scale(1.05,.93)}50%{transform:translateY(-9px) scale(.97,1.04)}}
+@media (prefers-reduced-motion:reduce){canvas[class*="idle-"]{animation:none!important}}
+
+.ult-canvas{position:relative;z-index:1;margin-top:-4%;width:min(96vw,56vh);height:min(96vw,56vh);image-rendering:pixelated;filter:drop-shadow(0 0 10px var(--c));animation:ultIn .35s ease-out both}
+@keyframes ultIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* 전투 선택 패널: 하단 시트 (화면 안에서 스크롤) */
+#attackChoice,#skillChoice,#bagPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,520px);z-index:200;max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#000;border-top:3px solid #fff;padding:8px 10px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+#skillChoice .box{padding:6px 8px;margin:0 0 8px}
+#skillChoice .box h3{display:inline;margin:0 10px 0 0;font-size:15px}
+#skillChoice .box p{display:inline;margin:0}
+#skillChoice .box p.small{display:none}
+#skillList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#skillList button{margin:0;min-height:0;padding:8px 6px;font-size:14px;text-align:center}
+#skillList button .small{display:block;font-size:11px;font-weight:normal;line-height:1.3;margin-top:2px}
+#skillChoice>button{position:sticky;bottom:0;margin:8px 0 0;min-height:44px}
+
+.ult-lines2{position:absolute;inset:-60%;background:repeating-conic-gradient(#fff 0 1deg,transparent 1deg 14deg);opacity:.14;animation:ultSpinR 11s linear infinite}
+@keyframes ultSpinR{to{transform:rotate(-360deg)}}
+.ult-vig{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.9) 100%);box-shadow:inset 0 0 90px var(--c);animation:ultPulse .6s ease-in-out infinite alternate}
+@keyframes ultPulse{from{opacity:.5}to{opacity:1}}
+.ult-canvas.shake{animation:ultShake .1s steps(1) infinite}
+@keyframes ultShake{0%{transform:translate(5px,-4px)}25%{transform:translate(-5px,4px)}50%{transform:translate(4px,5px)}75%{transform:translate(-4px,-5px)}}
+@keyframes ultJit{0%{transform:translate(0,0)}33%{transform:translate(3px,-2px)}66%{transform:translate(-3px,2px)}}
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+<!-- ==================================================
+     캐릭터 생성
+================================================== -->
+
+<section id="createScreen"
+class="screen active">
+
+<h1>BLACK QUEST</h1>
+
+<div class="box center">
+
+<p>흑백 픽셀 RPG</p>
+
+<p class="small">
+마왕을 쓰러뜨리고 세계를 구하세요.
+</p>
+
+</div>
+
+<div class="box">
+
+<p>이름</p>
+
+<input
+id="nameInput"
+maxlength="10"
+placeholder="이름 입력">
+
+</div>
+
+
+<div class="box">
+
+<h3>직업 선택</h3>
+
+<button onclick="selectClass('기사')">
+기사
+</button>
+
+<button onclick="selectClass('마법사')">
+마법사
+</button>
+
+<button onclick="selectClass('도적')">
+도적
+</button>
+
+<button onclick="selectClass('광대')">
+광대
+</button>
+
+</div>
+
+
+<div id="classInfo"
+class="box center">
+
+직업을 선택하세요.
+
+</div>
+
+
+<button onclick="createCharacter()">
+게임 시작
+</button>
+
+</section>
+
+
+
+<!-- ==================================================
+     광장
+================================================== -->
+
+<section id="plazaScreen"
+class="screen">
+
+<h2>광장</h2>
+
+<div class="box center">
+
+<div id="plazaInfo"></div>
+
+</div>
+
+<button onclick="showStatus()">
+상태
+</button>
+
+<button onclick="showShop()">
+상점
+</button>
+
+<button onclick="showBattleChoice()">
+전투
+</button>
+
+<div id="demonGate"></div>
+
+</section>
+
+
+
+<!-- ==================================================
+     상태
+================================================== -->
+
+<section id="statusScreen"
+class="screen">
+
+<h2>상태</h2>
+<div id="statusSprite" style="display:flex;justify-content:center;min-height:128px"></div>
+
+<div id="statusBox"
+class="box">
+</div>
+<div class="box" id="statusHeal"></div>
+<div class="box" id="statusEquip"></div>
+
+<div class="box">
+
+<h3>스탯 강화</h3>
+
+<p>
+남은 포인트:
+<b id="statusPoint"></b>
+</p>
+
+<button onclick="addStat('pow')">
+힘 +1
+</button>
+
+<button onclick="addStat('def')">
+맷집 +1
+</button>
+
+<button onclick="addStat('spe')">
+민첩 +1
+</button>
+
+<button onclick="addStat('magic')">
+마력 +1
+</button>
+
+<button onclick="addStat('md')">
+마법방어 +1
+</button>
+<button onclick="addHpStat()">
+최대 체력 +10
+</button>
+
+</div>
+
+<button onclick="showPlaza()">
+광장으로
+</button>
+
+</section>
+
+
+
+<!-- ==================================================
+     상점
+================================================== -->
+
+<section id="shopScreen"
+class="screen">
+
+<h2>상점</h2>
+
+<div class="box center">
+
+보유 골드:
+<b id="shopGold"></b> G
+
+</div>
+<div class="box"><h3>무기 (내 직업 전용)</h3><div id="shopWeapons"></div></div>
+<div class="box"><h3>방어구 (공용)</h3><div id="shopArmors"></div></div>
+
+<button onclick="buyItem('hp')">
+
+HP 포션
+<br>
+<span class="small">
+20G / HP +30
+</span>
+
+</button>
+
+<button onclick="buyItem('mp')">
+
+MP 포션
+<br>
+<span class="small">
+25G / MP +20
+</span>
+
+</button>
+
+<button onclick="buyItem('bigHp')">
+
+대형 HP 포션
+<br>
+<span class="small">
+50G / HP +70
+</span>
+
+</button>
+
+<button onclick="buyItem('taurine')">
+
+타우린
+<br>
+<span class="small">
+30G / 힘 영구 +1
+</span>
+
+</button>
+
+<button onclick="buyItem('alkaloid')">
+
+알칼로이드
+<br>
+<span class="small">
+30G / 민첩 영구 +1
+</span>
+
+</button>
+
+<button onclick="buyItem('saponin')">
+
+사포닌
+<br>
+<span class="small">
+30G / 맷집 영구 +1
+</span>
+
+</button>
+
+<button onclick="buyItem('riboflavin')">
+
+리보플라빈
+<br>
+<span class="small">
+30G / 마력 영구 +1
+</span>
+
+</button>
+
+<button onclick="buyItem('chitosan')">
+
+키토산
+<br>
+<span class="small">
+30G / 마법방어 영구 +1
+</span>
+
+</button>
+
+<div id="shopInventory"
+class="box">
+</div>
+
+<button onclick="showPlaza()">
+광장으로
+</button>
+
+</section>
+
+
+
+<!-- ==================================================
+     전투
+================================================== -->
+
+<section id="battleScreen"
+class="screen">
+
+<h2 id="battleTitle">
+전투
+</h2>
+
+
+<div class="battle-stage">
+
+
+<!-- 적 -->
+
+<div class="battle-character">
+
+<div id="enemySprite"
+class="sprite">
+</div>
+
+<div id="enemyName"
+class="nameplate">
+</div>
+<div id="enemyIntent" class="intent"></div>
+
+<div style="width:90%;">
+
+<div>
+HP
+<span id="enemyHpText"></span>
+</div>
+
+<div class="bar">
+
+<div id="enemyHpBar"
+class="fill">
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- 플레이어 -->
+
+<div class="battle-character">
+
+<div id="playerSprite"
+class="sprite">
+</div>
+
+<div id="playerName"
+class="nameplate">
+</div>
+<div id="playerStatus" class="intent" style="min-height:1.4em"></div>
+
+<div style="width:90%;">
+
+<div>
+HP
+<span id="playerHpText"></span>
+</div>
+
+<div class="bar">
+
+<div id="playerHpBar"
+class="fill">
+</div>
+
+</div>
+
+
+<div>
+MP
+<span id="playerMpText"></span>
+</div>
+
+<div class="bar">
+
+<div id="playerMpBar"
+class="fill">
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- ==================================================
+     전투 메뉴
+================================================== -->
+
+<div id="battleMenu"
+class="menu">
+
+<button onclick="showAttackChoice()">
+⚔ 싸운다
+</button>
+
+<button onclick="defendAction()">
+🛡 방어
+</button>
+<button onclick="showBag()">
+🎒 가방
+</button>
+
+<button onclick="analyzeEnemy()">
+분석
+</button>
+
+<button onclick="runAway()">
+도망친다
+</button>
+
+</div>
+
+
+
+<!-- 공격 방법 -->
+
+<div id="attackChoice"
+style="display:none;">
+
+<div class="box center">
+
+<h3>
+공격 방법
+</h3>
+
+</div>
+
+<button onclick="normalAttack()">
+⚔ 일반 공격
+</button>
+
+<button onclick="showSkillChoice()">
+✦ 스킬
+</button>
+
+<button onclick="backToBattleMenu()">
+뒤로
+</button>
+
+</div>
+
+
+
+<!-- 스킬 -->
+
+<div id="skillChoice"
+style="display:none;">
+
+<div class="box center">
+<h3>습득한 스킬</h3>
+<p>현재 MP: <b id="skillMp"></b></p>
+<p class="small">레벨이 오르면 새로운 스킬이 해금됩니다.</p>
+</div>
+
+<div id="skillList"></div>
+
+<button onclick="backToAttackChoice()">
+뒤로
+</button>
+
+</div>
+
+
+
+<!-- 가방 -->
+
+<div id="bagPanel"
+style="display:none;">
+
+<div class="box">
+
+<h3>
+가방
+</h3>
+
+<button onclick="useBattleItem('hp')">
+
+HP 포션
+<br>
+<span id="battleHpCount"></span>
+
+</button>
+
+<button onclick="useBattleItem('mp')">
+
+MP 포션
+<br>
+<span id="battleMpCount"></span>
+
+</button>
+
+<button onclick="useBattleItem('bigHp')">
+
+대형 HP 포션
+<br>
+<span id="battleBigHpCount"></span>
+
+</button>
+
+</div>
+
+<button onclick="closeBag()">
+뒤로
+</button>
+
+</div>
+
+
+
+<!-- 로그 -->
+
+<div class="box">
+
+<div id="battleLog"
+class="log">
+</div>
+
+</div>
+
+</section>
+
+
+
+<!-- ==================================================
+     엔딩
+================================================== -->
+
+<section id="endingScreen"
+class="screen">
+
+<div class="credit">
+
+<h1>THE END</h1>
+
+<br><br>
+
+<p>BLACK QUEST</p>
+
+<br>
+
+<p>
+마왕을 쓰러뜨린 용사
+</p>
+
+<p id="endingName"></p>
+
+<br>
+
+<p>
+최종 레벨
+</p>
+
+<p id="endingLevel"></p>
+
+<br>
+
+<p>
+최종 직업
+</p>
+
+<p id="endingClass"></p>
+
+<br><br>
+
+<p>
+긴 모험이 끝났다.
+</p>
+
+<br><br>
+
+<p>
+GAME CLEAR
+</p>
+
+<br><br>
+
+<p>
+THANK YOU FOR PLAYING
+</p>
+
+</div>
+
+<button onclick="location.reload()">
+처음부터
+</button>
+
+</section>
+
+
+</div>
+
+
+
+<script>
+
+/* ==================================================
+   플레이어
+================================================== */
+
+const player = {
+
+    name: "",
+    class: "",
+
+    level: 1,
+
+    exp: 0,
+    nextExp: 10,
+
+    hp: 100,
+    maxHp: 100,
+
+    mp: 30,
+    maxMp: 30,
+
+    pow: 10,
+    def: 8,
+    spe: 8,
+    magic: 5,
+    md: 5,
+
+    statPoint: 0,
+
+    money: 50,
+    weapons: {},
+    weapon: "",
+    dev: false,
+    armors: {},
+    armor: "",
+
+    inventory: {
+
+        hp: 1,
+        mp: 1,
+        bigHp: 0
+    }
+};
+
+
+let selectedClass = "";
+let enemy = null;
+let battleDefBonus = 0;
+let battleAtkBonus = 0;
+let lastSkillKey = "";
+
+let battleLog = "";
+
+let audioContext = null;
+
+
+/* ==================================================
+   화면 전환
+================================================== */
+
+function showScreen(id) {
+
+    document
+        .querySelectorAll(".screen")
+        .forEach(el => {
+
+            el.classList.remove("active");
+
+        });
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+}
+
+
+/* ==================================================
+   오디오
+================================================== */
+
+function initAudio() {
+
+    if (!audioContext) {
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+    if (
+        audioContext.state ===
+        "suspended"
+    ) {
+
+        audioContext.resume();
+
+    }
+}
+
+
+function playToneSound(type) {
+
+    initAudio();
+
+    const ctx =
+        audioContext;
+
+    const osc =
+        ctx.createOscillator();
+
+    const gain =
+        ctx.createGain();
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    let freq1 = 150;
+    let freq2 = 50;
+    let duration = 0.15;
+    let volume = 0.15;
+
+    if (type === "hit") {
+
+        osc.type = "square";
+
+        freq1 = 190;
+        freq2 = 65;
+
+        duration = 0.12;
+        volume = 0.18;
+
+    }
+
+    else if (type === "heavy") {
+
+        osc.type = "square";
+
+        freq1 = 120;
+        freq2 = 35;
+
+        duration = 0.25;
+        volume = 0.25;
+
+    }
+
+    else if (type === "magic") {
+
+        osc.type = "sawtooth";
+
+        freq1 = 600;
+        freq2 = 100;
+
+        duration = 0.28;
+        volume = 0.13;
+
+    }
+
+    else if (type === "hurt") {
+
+        osc.type = "sawtooth";
+
+        freq1 = 130;
+        freq2 = 45;
+
+        duration = 0.2;
+        volume = 0.17;
+
+    }
+
+    else if (type === "magicHurt") {
+
+        osc.type = "triangle";
+
+        freq1 = 350;
+        freq2 = 70;
+
+        duration = 0.3;
+        volume = 0.15;
+
+    }
+
+    else if (type === "level") {
+
+        osc.type = "square";
+
+        freq1 = 400;
+        freq2 = 800;
+
+        duration = 0.4;
+        volume = 0.12;
+
+    }
+
+    else if (type === "heal") {
+
+        osc.type = "sine";
+
+        freq1 = 500;
+        freq2 = 800;
+
+        duration = 0.25;
+        volume = 0.1;
+    }
+
+    const now =
+        ctx.currentTime;
+
+    osc.frequency
+        .setValueAtTime(
+            freq1,
+            now
+        );
+
+    osc.frequency
+        .exponentialRampToValueAtTime(
+            freq2,
+            now + duration
+        );
+
+    gain.gain
+        .setValueAtTime(
+            volume,
+            now
+        );
+
+    gain.gain
+        .exponentialRampToValueAtTime(
+            0.01,
+            now + duration
+        );
+
+    osc.start(now);
+
+    osc.stop(
+        now + duration
+    );
+}
+
+
+/* ==================================================
+   타격 효과
+================================================== */
+
+function showDamageEffect(
+    damage,
+    target
+) {
+
+    const screen =
+        document.getElementById(
+            "battleScreen"
+        );
+
+    screen.classList.remove(
+        "enemy-hit",
+        "player-hit"
+    );
+
+    void screen.offsetWidth;
+
+    if (
+        target === "enemy"
+    ) {
+
+        screen.classList.add(
+            "enemy-hit"
+        );
+
+    } else {
+
+        screen.classList.add(
+            "player-hit"
+        );
+
+    }
+
+
+    const num =
+        document.createElement(
+            "div"
+        );
+
+    num.className =
+        "damage-number";
+
+    num.textContent =
+        "-" + damage;
+
+    num.style.top =
+        target === "enemy"
+        ? "34%"
+        : "66%";
+
+    screen.appendChild(num);
+
+    setTimeout(() => {
+
+        num.remove();
+
+        screen.classList.remove(
+            "enemy-hit",
+            "player-hit"
+        );
+
+    }, 700);
+}
+
+
+function showHitText(text) {
+    if (!["MISS!", "GUARD!", "ROAR!", "MIX-UP!"].includes(text)) return;
+
+    const screen =
+        document.getElementById(
+            "battleScreen"
+        );
+
+    const el =
+        document.createElement(
+            "div"
+        );
+
+    el.className =
+        "hit-word";
+
+    el.textContent =
+        text;
+
+    screen.appendChild(el);
+
+    setTimeout(() => {
+
+        el.remove();
+
+    }, 550);
+}
+
+
+/* ==================================================
+   직업
+================================================== */
+
+function selectClass(cls) {
+
+    selectedClass =
+        cls;
+
+    let text = "";
+
+    if (cls === "기사") {
+
+        text = `
+        기사<br>
+        체력 ×1.5<br>
+        민첩 ×0.8<br>
+        스킬: 강타<br>
+        Lv.5 수평베기 / Lv.10 전사의 포효<br>
+        Lv.15 양날 베기
+        `;
+
+    }
+
+    else if (
+        cls === "마법사"
+    ) {
+
+        text = `
+        마법사<br>
+        체력 ×0.5<br>
+        마력 ×2.5<br>
+        마법방어 ×1.2<br>
+        스킬: 파이어볼<br>
+        Lv.5 아이스 랜스 / Lv.10 마력 폭발<br>
+        Lv.15 메테오
+        `;
+
+    }
+
+    else if (
+        cls === "도적"
+    ) {
+
+        text = `
+        도적<br>
+        체력 ×0.8<br>
+        맷집 ×0.8<br>
+        민첩 ×2<br>
+        스킬: 기습<br>
+        Lv.5 연속 베기 / Lv.10 독 칼날<br>
+        Lv.15 암살
+        `;
+
+    }
+
+    else if (
+        cls === "광대"
+    ) {
+
+        text = `
+        광대<br>
+        무작위 2개 스탯 ×0.5<br>
+        나머지 4개 스탯 ×1.5<br>
+        스킬: 깜짝 상자<br>
+        Lv.5 폭죽 상자 / Lv.10 뒤죽박죽<br>
+        Lv.15 광대의 대폭소
+        `;
+    }
+
+    document
+        .getElementById(
+            "classInfo"
+        )
+        .innerHTML =
+        text;
+}
+
+
+/* ==================================================
+   캐릭터 생성
+================================================== */
+
+function createCharacter() {
+
+    initAudio();
+
+    player.name =
+        document
+            .getElementById(
+                "nameInput"
+            )
+            .value
+            .trim();
+
+    if (
+        player.name === ""
+    ) {
+
+        alert(
+            "이름을 입력하세요."
+        );
+
+        return;
+    }
+
+    if (
+        selectedClass === ""
+    ) {
+
+        alert(
+            "직업을 선택하세요."
+        );
+
+        return;
+    }
+
+    player.class = selectedClass;
+    player.dev = player.name === "847110711";
+
+
+    /*
+      기본값
+    */
+
+    player.maxHp = 100;
+
+    player.hp = 100;
+
+    player.pow = 10;
+    player.def = 8;
+    player.spe = 8;
+    player.magic = 5;
+    player.md = 5;
+
+
+    /*
+      직업 보정
+    */
+
+    if (
+        player.class === "기사"
+    ) {
+
+        player.maxHp *= 1.5;
+
+        player.spe *= 0.8;
+
+    }
+
+    else if (
+        player.class === "마법사"
+    ) {
+
+        player.maxHp *= 0.5;
+
+        player.magic *= 2.5;
+
+        player.md *= 1.2;
+
+    }
+
+    else if (
+        player.class === "도적"
+    ) {
+
+        player.maxHp *= 0.8;
+
+        player.def *= 0.8;
+
+        player.spe *= 2;
+
+    }
+
+    else if (
+        player.class === "광대"
+    ) {
+
+        const stats = [
+            "pow",
+            "def",
+            "spe",
+            "magic",
+            "md",
+            "hp"
+        ];
+
+        stats.sort(
+            () =>
+                Math.random() -
+                0.5
+        );
+
+        stats
+            .slice(0, 2)
+            .forEach(stat => {
+
+                if (
+                    stat === "hp"
+                ) {
+
+                    player.maxHp *= 0.5;
+
+                } else {
+
+                    player[stat] *= 0.5;
+
+                }
+
+            });
+
+        stats
+            .slice(2)
+            .forEach(stat => {
+
+                if (
+                    stat === "hp"
+                ) {
+
+                    player.maxHp *= 2;
+
+                } else {
+
+                    player[stat] *= 2;
+
+                }
+
+            });
+    }
+
+
+    /*
+      반올림
+    */
+
+    player.maxHp =
+        Math.round(
+            player.maxHp
+        );
+
+    player.pow =
+        Math.round(
+            player.pow
+        );
+
+    player.def =
+        Math.round(
+            player.def
+        );
+
+    player.spe =
+        Math.round(
+            player.spe
+        );
+
+    player.magic =
+        Math.round(
+            player.magic
+        );
+
+    player.md =
+        Math.round(
+            player.md
+        );
+
+    player.hp =
+        player.maxHp;
+
+
+    player.maxMp =
+        30 +
+        player.magic * 2;
+
+    player.mp =
+        player.maxMp;
+
+
+    showPlaza();
+}
+
+
+/* ==================================================
+   광장
+================================================== */
+
+function showPlaza() {
+
+    showScreen(
+        "plazaScreen"
+    );
+
+    document
+        .getElementById(
+            "plazaInfo"
+        )
+        .innerHTML = `
+
+        ${player.name}<br>
+
+        ${player.class}<br>
+
+        Lv.${player.level}<br>
+
+        HP ${player.hp}/${player.maxHp}<br>
+
+        MP ${player.mp}/${player.maxMp}<br>
+
+        G ${player.money}
+        `;
+
+
+    if (
+        player.level >= 20
+    ) {
+
+        document
+            .getElementById(
+                "demonGate"
+            )
+            .innerHTML = `
+
+            <button onclick="startDemonKing()">
+            ⚔ 마왕성
+            </button>
+
+            `;
+
+    } else {
+
+        document
+            .getElementById(
+                "demonGate"
+            )
+            .innerHTML = `
+
+            <div class="box center small">
+
+            Lv.20이 되면
+            마왕성에 입장할 수 있습니다.
+
+            </div>
+
+            `;
+    }
+}
+
+
+/* ==================================================
+   상태
+================================================== */
+
+function showStatus() {
+
+    showScreen(
+        "statusScreen"
+    );
+
+    document
+        .getElementById(
+            "statusBox"
+        )
+        .innerHTML = `
+
+        <div class="stat">
+        <span>이름</span>
+        <span>${player.name}</span>
+        </div>
+
+        <div class="stat">
+        <span>직업</span>
+        <span>${player.class}</span>
+        </div>
+
+        <div class="stat">
+        <span>레벨</span>
+        <span>${player.level}</span>
+        </div>
+
+        <div class="stat">
+        <span>EXP</span>
+        <span>
+        ${player.exp}/${player.nextExp}
+        </span>
+        </div>
+
+        <div class="stat">
+        <span>HP</span>
+        <span>
+        ${player.hp}/${player.maxHp}
+        </span>
+        </div>
+
+        <div class="stat">
+        <span>MP</span>
+        <span>
+        ${player.mp}/${player.maxMp}
+        </span>
+        </div>
+
+        <div class="stat">
+        <span>힘</span>
+        <span>${player.pow}</span>
+        </div>
+
+        <div class="stat">
+        <span>맷집</span>
+        <span>${player.def}</span>
+        </div>
+
+        <div class="stat">
+        <span>민첩</span>
+        <span>${player.spe}</span>
+        </div>
+
+        <div class="stat">
+        <span>마력</span>
+        <span>${player.magic}</span>
+        </div>
+
+        <div class="stat">
+        <span>마법방어</span>
+        <span>${player.md}</span>
+        </div>
+
+        <div class="stat">
+        <span>스탯 포인트</span>
+        <span>${player.statPoint}</span>
+        </div>
+
+        <div class="stat">
+        <span>골드</span>
+        <span>${player.money}</span>
+        </div>
+        `;
+
+    document
+        .getElementById(
+            "statusPoint"
+        )
+        .textContent =
+        player.statPoint;
+}
+
+
+function addStat(stat) {
+
+    if (
+        player.statPoint <= 0
+    ) {
+
+        alert(
+            "스탯 포인트가 없습니다."
+        );
+
+        return;
+    }
+
+    player[stat]++;
+
+    player.statPoint--;
+
+    player.maxMp =
+        30 +
+        player.magic * 2;
+
+    player.mp =
+        Math.min(
+            player.mp,
+            player.maxMp
+        );
+
+    showStatus();
+}
+
+
+/* ==================================================
+   상점
+================================================== */
+
+function showShop() {
+
+    showScreen(
+        "shopScreen"
+    );
+
+    updateShop();
+}
+
+
+function updateShop() {
+
+    document
+        .getElementById(
+            "shopGold"
+        )
+        .textContent =
+        player.money;
+
+
+    document
+        .getElementById(
+            "shopInventory"
+        )
+        .innerHTML = `
+
+        HP 포션:
+        ${player.inventory.hp}개<br>
+
+        MP 포션:
+        ${player.inventory.mp}개<br>
+
+        대형 HP 포션:
+        ${player.inventory.bigHp}개<br><br>
+
+        <b>도핑</b><br>
+        타우린 / 알칼로이드 / 사포닌 / 리보플라빈 / 키토산
+        <br>구매 즉시 해당 스탯 영구 +1
+
+        `;
+}
+
+
+function buyItem(item) {
+
+    let price = 0;
+    let stat = null;
+    let itemName = "";
+
+    if (item === "hp") {
+        price = 20;
+    }
+    else if (item === "mp") {
+        price = 25;
+    }
+    else if (item === "bigHp") {
+        price = 50;
+    }
+    else if (item === "taurine") {
+        price = 30;
+        stat = "pow";
+        itemName = "타우린";
+    }
+    else if (item === "alkaloid") {
+        price = 30;
+        stat = "spe";
+        itemName = "알칼로이드";
+    }
+    else if (item === "saponin") {
+        price = 30;
+        stat = "def";
+        itemName = "사포닌";
+    }
+    else if (item === "riboflavin") {
+        price = 30;
+        stat = "magic";
+        itemName = "리보플라빈";
+    }
+    else if (item === "chitosan") {
+        price = 30;
+        stat = "md";
+        itemName = "키토산";
+    }
+
+    if (player.money < price) {
+        alert("골드가 부족합니다.");
+        return;
+    }
+
+    player.money -= price;
+
+    if (stat) {
+        player[stat]++;
+
+        // 마력 상승으로 최대 MP가 증가하도록 반영
+        if (stat === "magic") {
+            player.maxMp = 30 + player.magic * 2;
+            player.mp = player.maxMp;
+        }
+
+        alert(`${itemName} 사용! ${itemName === "타우린" ? "힘" : itemName === "알칼로이드" ? "민첩" : itemName === "사포닌" ? "맷집" : itemName === "리보플라빈" ? "마력" : "마법방어"}이 영구적으로 +1 상승했습니다.`);
+    } else {
+        player.inventory[item]++;
+    }
+
+    updateShop();
+}
+
+
+
+/* ==================================================
+   몬스터
+================================================== */
+
+const monsters = [
+
+{
+    name: "슬라임",
+
+    min: 1,
+    max: 4,
+
+    hp: 30,
+    pow: 5,
+    def: 3,
+    spe: 3,
+    magic: 1,
+    md: 2,
+
+    reward: 10
+},
+
+{
+    name: "고블린",
+
+    min: 1,
+    max: 6,
+
+    hp: 45,
+    pow: 7,
+    def: 4,
+    spe: 6,
+    magic: 1,
+    md: 3,
+
+    reward: 15
+},
+
+{
+    name: "오크",
+
+    min: 5,
+    max: 12,
+
+    hp: 100,
+    pow: 15,
+    def: 9,
+    spe: 4,
+    magic: 1,
+    md: 5,
+
+    reward: 30
+},
+
+{
+    name: "마법사 고블린",
+
+    min: 5,
+    max: 15,
+
+    hp: 70,
+    pow: 8,
+    def: 5,
+    spe: 6,
+    magic: 15,
+    md: 8,
+
+    reward: 35
+},
+
+{
+    name: "강화 고블린",
+
+    min: 10,
+    max: 18,
+
+    hp: 130,
+    pow: 20,
+    def: 12,
+    spe: 10,
+    magic: 3,
+    md: 8,
+
+    reward: 50
+},
+
+{
+    name: "강화 오크",
+
+    min: 15,
+    max: 30,
+
+    hp: 220,
+    pow: 28,
+    def: 18,
+    spe: 7,
+    magic: 5,
+    md: 12,
+
+    reward: 80
+},
+
+{
+    name: "드래곤",
+
+    min: 15,
+    max: 30,
+
+    hp: 300,
+    pow: 35,
+    def: 20,
+    spe: 12,
+    magic: 20,
+    md: 18,
+
+    reward: 120
+}
+
+];
+
+
+/* ==================================================
+   전투 시작
+================================================== */
+
+function startBattle(forced) {
+
+    initAudio();
+
+    let available =
+        monsters.filter(
+            m =>
+                player.level >= m.min &&
+                player.level <= m.max
+        );
+
+
+    if (
+        available.length === 0
+    ) {
+
+        available =
+            monsters.filter(
+                m =>
+                    player.level >= m.min
+            );
+    }
+
+
+    const base = forced
+        ? monsters.find(m => m.name === forced)
+        : available[Math.floor(Math.random() * available.length)];
+
+
+    const scale =
+        1 +
+        (
+            player.level -
+            1
+        ) *
+        0.1;
+
+
+    enemy = {
+
+        name:
+            base.name,
+
+        maxHp:
+            Math.round(
+                base.hp *
+                scale
+            ),
+
+        hp:
+            Math.round(
+                base.hp *
+                scale
+            ),
+
+        pow:
+            Math.round(
+                base.pow *
+                scale
+            ),
+
+        def:
+            Math.round(
+                base.def *
+                scale
+            ),
+
+        spe:
+            Math.round(
+                base.spe *
+                scale
+            ),
+
+        magic:
+            Math.round(
+                base.magic *
+                scale
+            ),
+
+        md:
+            Math.round(
+                base.md *
+                scale
+            ),
+
+        reward:
+            Math.round(
+                base.reward *
+                scale
+            ),
+
+        phase: 1,
+        ai: ENEMY_AI[base.name] || ENEMY_AI["슬라임"],
+        wanted: !!forced
+    };
+    initBattleState();
+    battleLog = "";
+    battleDefBonus = 0;
+    battleAtkBonus = 0;
+
+    showScreen(
+        "battleScreen"
+    );
+
+    document
+        .getElementById(
+            "battleTitle"
+        )
+        .textContent =
+        forced ? "★ 지명수배" : "전투";
+
+
+    setEnemySprite(enemy.name);
+
+
+    document
+        .getElementById(
+            "enemyName"
+        )
+        .textContent =
+        enemy.name;
+
+
+    resetBattleMenus();
+
+    logBattle(
+        `${enemy.name}이(가) 나타났다!`
+    );
+
+
+    updateBattleUI();
+    if (forced) logBattle("★ 지명수배 대상이다! 경험치는 없지만 골드 ×3!");
+
+
+    if (
+        player.spe >=
+        enemy.spe
+    ) {
+
+        logBattle(
+            "민첩이 더 높아 먼저 행동합니다."
+        );
+
+    } else {
+
+        logBattle(
+            "적이 먼저 행동합니다."
+        );
+
+        endPlayerTurn(700);
+    }
+}
+
+
+/* ==================================================
+   전투 UI
+================================================== */
+
+function updateBattleUI() {
+
+    document
+        .getElementById(
+            "enemyHpText"
+        )
+        .textContent =
+        `${enemy.hp}/${enemy.maxHp}`;
+
+
+    document
+        .getElementById(
+            "enemyHpBar"
+        )
+        .style.width =
+        (
+            enemy.hp /
+            enemy.maxHp *
+            100
+        ) + "%";
+
+
+    document
+        .getElementById(
+            "playerName"
+        )
+        .textContent =
+        `${player.name} Lv.${player.level}`;
+
+
+    document
+        .getElementById(
+            "playerHpText"
+        )
+        .textContent =
+        `${player.hp}/${player.maxHp}`;
+
+
+    document
+        .getElementById(
+            "playerHpBar"
+        )
+        .style.width =
+        (
+            player.hp /
+            player.maxHp *
+            100
+        ) + "%";
+
+
+    document
+        .getElementById(
+            "playerMpText"
+        )
+        .textContent =
+        `${player.mp}/${player.maxMp}`;
+
+
+    document
+        .getElementById(
+            "playerMpBar"
+        )
+        .style.width =
+        (
+            player.mp /
+            player.maxMp *
+            100
+        ) + "%";
+
+
+    setPlayerSprite();
+    renderBattleStatus();
+}
+
+
+/* ==================================================
+   로그
+================================================== */
+
+function logBattle(text) {
+
+    battleLog +=
+        text + "\n";
+
+    const log =
+        document
+            .getElementById(
+                "battleLog"
+            );
+
+    log.textContent =
+        battleLog;
+
+    log.scrollTop =
+        log.scrollHeight;
+}
+
+
+/* ==================================================
+   전투 메뉴
+================================================== */
+
+function resetBattleMenus() {
+
+    document
+        .getElementById(
+            "battleMenu"
+        )
+        .style.display =
+        "grid";
+
+    document
+        .getElementById(
+            "attackChoice"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "skillChoice"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "bagPanel"
+        )
+        .style.display =
+        "none";
+}
+
+
+function showAttackChoice() {
+
+    document
+        .getElementById(
+            "battleMenu"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "attackChoice"
+        )
+        .style.display =
+        "block";
+}
+
+
+function backToBattleMenu() {
+
+    resetBattleMenus();
+}
+
+
+function backToAttackChoice() {
+
+    document
+        .getElementById(
+            "skillChoice"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "attackChoice"
+        )
+        .style.display =
+        "block";
+}
+
+
+/* ==================================================
+   스킬
+================================================== */
+
+const skillSets = {
+    "기사": [
+        { key: "knight_smash", level: 1, name: "강타", cost: 5, desc: "공격력 ×1.2의 강력한 일격" },
+        { key: "horizontal_slash", level: 5, name: "수평베기", cost: 8, desc: "공격력 ×1.4의 베기 공격" },
+        { key: "warrior_roar", level: 10, name: "전사의 포효", cost: 15, desc: "이번 전투 동안 공격력과 방어력 +10" },
+        { key: "double_edge", level: 15, name: "양날 베기", cost: 5, desc: "HP 5를 소모해 공격력 ×2의 일격" }
+    ],
+    "마법사": [
+        { key: "fireball", level: 1, name: "파이어볼", cost: 10, desc: "마력 ×2의 마법 공격" },
+        { key: "ice_lance", level: 5, name: "아이스 랜스", cost: 16, desc: "마력 ×2.4의 마법 공격" },
+        { key: "mana_burst", level: 10, name: "마력 폭발", cost: 24, desc: "마력 ×3의 강력한 마법 공격" },
+        { key: "meteor", level: 15, name: "메테오", cost: 36, desc: "마력 ×4의 초강력 마법 공격" }
+    ],
+    "도적": [
+        { key: "ambush", level: 1, name: "기습", cost: 5, desc: "민첩 기반 기습 공격" },
+        { key: "twin_slash", level: 5, name: "연속 베기", cost: 7, desc: "민첩 ×1.6의 연속 공격" },
+        { key: "poison_blade", level: 10, name: "독 칼날", cost: 10, desc: "민첩 ×1.3, 적 방어력 절반 무시" },
+        { key: "assassination", level: 15, name: "암살", cost: 15, desc: "민첩 ×3, 적 HP가 25% 이하면 추가 피해" }
+    ],
+    "광대": [
+        { key: "surprise_box", level: 1, name: "깜짝 상자", cost: 5, desc: "무작위 능력치를 이용한 공격" },
+        { key: "firework_box", level: 5, name: "폭죽 상자", cost: 8, desc: "공격력 ×1.5의 폭발 공격" },
+        { key: "topsy_turvy", level: 10, name: "뒤죽박죽", cost: 10, desc: "적의 힘·맷집·민첩 중 하나를 6 감소" },
+        { key: "clown_laugh", level: 15, name: "광대의 대폭소", cost: 15, desc: "무작위 능력치 ×3의 공격" }
+    ]
+};
+
+function getAvailableSkills() {
+    return (skillSets[player.class] || []).filter(skill => player.level >= skill.level);
+}
+
+function showSkillChoice() {
+    document.getElementById("attackChoice").style.display = "none";
+    document.getElementById("skillChoice").style.display = "block";
+    document.getElementById("skillMp").textContent =
+        `${player.mp}/${player.maxMp}`;
+
+    const list = document.getElementById("skillList");
+    list.innerHTML = "";
+
+    getAvailableSkills().forEach(skill => {
+        const button = document.createElement("button");
+        button.innerHTML =
+            `${skill.ult ? "★" : "✦"} ${skill.name}<br><span class="small">MP ${skill.cost} / ${skill.desc}${skill.ult ? (ultLock(skill) ? " 🔒" : " ✔ 사용 가능!") : ""}</span>`;
+        if (skill.ult) { button.style.borderColor = skill.color; if (ultLock(skill)) button.style.opacity = ".6"; }
+        button.onclick = () => skill.ult ? useUltimate(skill) : useSkill(skill.key);
+        list.appendChild(button);
+    });
+}
+
+/* ==================================================
+   일반 공격
+================================================== */
+
+function normalAttack() {
+    if (battleLocked) return;
+    lastSkillKey = "";
+
+    resetBattleMenus();
+
+    const damage =
+        Math.max(
+            1,
+            player.pow + battleAtkBonus - enemy.def
+        );
+
+    logBattle(`${player.name}의 일반 공격!`);
+    hitEnemy(damage, "physical", "hit", "HIT!");
+
+    updateBattleUI();
+
+
+    if (
+        checkEnemyDefeated()
+    ) {
+
+        return;
+    }
+
+
+    endPlayerTurn(700);
+}
+
+
+/* ==================================================
+   스킬
+================================================== */
+
+function useSkill(skillKey) {
+    if (battleLocked) return;
+    lastSkillKey = skillKey;
+    const skill = getAvailableSkills().find(item => item.key === skillKey);
+    if (!skill) return;
+
+    if (player.mp < skill.cost) {
+        playSound("hurt");
+        alert(`MP가 부족합니다! (필요 MP: ${skill.cost})`);
+        return;
+    }
+
+    if (skillKey === "double_edge" && player.hp <= 5) {
+        alert("양날 베기를 사용하려면 HP가 6 이상이어야 합니다.");
+        return;
+    }
+
+    player.mp -= skill.cost;
+    resetBattleMenus();
+
+    let damage = 0;
+    let sound = "hit";
+    let word = "SKILL HIT!";
+    let didDamage = true;
+    let randKind = null;
+
+    const physicalDamage = (multiplier, defense = enemy.def) =>
+        Math.max(1, Math.round((player.pow + battleAtkBonus) * multiplier) - defense);
+    const magicDamage = multiplier =>
+        Math.max(1, Math.round(player.magic * multiplier) - enemy.md);
+    const speedDamage = (multiplier, defense = enemy.def) =>
+        Math.max(1, Math.round(player.spe * multiplier) - defense);
+
+    switch (skillKey) {
+        case "knight_smash":
+            damage = physicalDamage(1.2);
+            sound = "heavy";
+            word = "SMASH!";
+            break;
+        case "horizontal_slash":
+            damage = physicalDamage(1.4);
+            sound = "heavy";
+            word = "SLASH!";
+            break;
+        case "warrior_roar":
+            battleDefBonus += 10;
+            battleAtkBonus += 10;
+            didDamage = false;
+            sound = "heavy";
+            word = "ROAR!";
+            logBattle(`${player.name}의 전사의 포효! 이번 전투 동안 공격력과 방어력 +10!`);
+            break;
+        case "double_edge":
+            player.hp = Math.max(1, player.hp - 5);
+            damage = physicalDamage(2);
+            sound = "heavy";
+            word = "DOUBLE EDGE!";
+            logBattle(`${player.name}의 양날 베기! 자신의 HP 5를 소모했다.`);
+            break;
+        case "fireball":
+            damage = magicDamage(2 * (2 / 3));
+            sound = "magic";
+            word = "FIREBALL!";
+            break;
+        case "ice_lance":
+            damage = magicDamage(2.4 * (2 / 3));
+            sound = "magic";
+            word = "ICE LANCE!";
+            break;
+        case "mana_burst":
+            damage = magicDamage(3 * (2 / 3));
+            sound = "magic";
+            word = "MANA BURST!";
+            break;
+        case "meteor":
+            damage = magicDamage(4 * (2 / 3));
+            sound = "magic";
+            word = "METEOR!";
+            break;
+        case "ambush":
+            damage = speedDamage(1.3);
+            word = "AMBUSH!";
+            break;
+        case "twin_slash":
+            damage = speedDamage(1.6);
+            word = "TWIN SLASH!";
+            sound = "heavy";
+            break;
+        case "poison_blade":
+            damage = speedDamage(1.69, Math.floor(enemy.def / 2));
+            word = "POISON BLADE!";
+            sound = "magic";
+            break;
+        case "assassination":
+            damage = speedDamage(3);
+            if (enemy.hp <= enemy.maxHp * 0.25) {
+                damage = Math.round(damage * 1.5);
+                logBattle("적의 빈틈을 노려 암살 피해가 1.5배가 되었다!");
+            }
+            word = "ASSASSINATION!";
+            sound = "heavy";
+            break;
+        case "surprise_box":
+        case "clown_laugh": {
+            const stats = [
+                { name: "힘", value: player.pow, type: "physical" },
+                { name: "맷집", value: player.def, type: "physical" },
+                { name: "민첩", value: player.spe, type: "physical" },
+                { name: "마력", value: player.magic, type: "magic" },
+                { name: "마법방어", value: player.md, type: "magic" }
+            ];
+            const selected = stats[Math.floor(Math.random() * stats.length)];
+            randKind = selected.type;
+            const multiplier = skillKey === "clown_laugh" ? 3 : 1;
+            damage = Math.max(1, Math.round(selected.value * multiplier) -
+                (selected.type === "magic" ? enemy.md : enemy.def));
+            logBattle(`${skill.name}! ${selected.name} 능력치가 선택되었다!`);
+            word = skillKey === "clown_laugh" ? "HAHAHA!" : "SURPRISE!";
+            sound = skillKey === "clown_laugh" ? "magic" : "hit";
+            break;
+        }
+        case "firework_box":
+            damage = physicalDamage(1.5);
+            sound = "magic";
+            word = "FIREWORK!";
+            break;
+        case "topsy_turvy": {
+            const stat = ["pow", "def", "spe"][Math.floor(Math.random() * 3)];
+            const statNames = { pow: "힘", def: "맷집", spe: "민첩" };
+            enemy[stat] = Math.max(1, enemy[stat] - 6);
+            didDamage = false;
+            sound = "magic";
+            word = "MIX-UP!";
+            logBattle(`뒤죽박죽! 적의 ${statNames[stat]}이(가) 6 감소했다!`);
+            break;
+        }
+    }
+
+    if (didDamage) {
+        logBattle(`${player.name}의 ${skill.name}!`);
+        hitEnemy(damage, randKind || (["fireball", "ice_lance", "mana_burst", "meteor"].includes(skillKey) ? "magic" : "physical"), sound, word);
+    } else {
+        playSound(sound);
+        showHitText(word);
+    }
+
+    logBattle(`MP -${skill.cost}`);
+    updateBattleUI();
+
+    if (checkEnemyDefeated()) return;
+    endPlayerTurn(700);
+}
+
+
+/* ==================================================
+   적 패배
+================================================== */
+
+function checkEnemyDefeated() {
+
+    if (
+        enemy.hp > 0
+    ) {
+
+        return false;
+    }
+
+
+    if (enemy.isBoss && enemy.phase === 1) { reviveBoss(); return true; }
+    enemy.hp = 0;
+    setBattleLock(true);
+
+    updateBattleUI();
+
+
+    logBattle(
+        `${enemy.name}을(를) 쓰러뜨렸다!`
+    );
+
+
+    if (
+        enemy.isBoss
+    ) {
+
+        setTimeout(
+            showEnding,
+            1500
+        );
+
+        return true;
+    }
+
+
+    gainReward();
+
+    return true;
+}
+
+
+/* ==================================================
+   적 턴
+================================================== */
+
+function enemyTurn() {
+
+    if (!enemy || enemy.hp <= 0) return;
+
+    const ai = enemy.ai;
+    logBattle("──────────");
+    enemy.status = {};
+
+    /* 마왕 2페이즈 */
+    if (false) {
+        enemy.phase = 2;
+        enemy.name = "각성한 마왕";
+        enemy.pow = Math.round(enemy.pow * 1.35);
+        enemy.def = Math.round(enemy.def * 1.2);
+        enemy.spe = Math.round(enemy.spe * 1.25);
+        enemy.magic = Math.round(enemy.magic * 1.5);
+        enemy.md = Math.round(enemy.md * 1.3);
+        enemy.cycle = 0; enemy.forceNext = ""; enemy.warn = "";
+        document.getElementById("enemyName").textContent = enemy.name;
+        setEnemySprite("각성한 마왕");
+        logBattle("!!! 마왕이 각성했다 !!!");
+        logBattle("2페이즈가 시작된다!");
+        const heal = Math.round(enemy.maxHp * 0.1);
+        enemy.hp = Math.min(enemy.maxHp, enemy.hp + heal);
+        logBattle(`마왕이 어둠을 흡수해 HP ${heal} 회복!`);
+        updateBattleUI();
+        playAwakening(() => enemyTurn());
+        return;
+    }
+
+    /* 분노 */
+    const r = ai.rage;
+    if (r && !enemy.flags.rage && enemy.hp <= enemy.maxHp * r.at) {
+        enemy.flags.rage = true;
+        for (const k in r.mult) enemy[k] = Math.round(enemy[k] * r.mult[k]);
+        enemy.cycle = 0;
+        logBattle(r.text);
+    }
+
+    /* 화상 */
+    if (player.burn) {
+        const b = player.burn;
+        player.hp = Math.max(0, player.hp - b.dmg);
+        logBattle(`🔥 화상 피해 ${b.dmg}!`);
+        showDamageEffect(b.dmg, "player");
+        if (--b.turns <= 0) player.burn = null;
+        if (player.hp <= 0) { updateBattleUI(); playerDefeated(); return; }
+    }
+
+    const key = enemy.forceNext || ai.choose(enemy);
+    const mv = ai.moves[key];
+    enemy.forceNext = ""; enemy.warn = "";
+    runEnemyMove(mv);
+    enemy.last = key;
+    enemy.turn++;
+    if (mv.then) { enemy.forceNext = mv.then; enemy.warn = mv.warn; }
+    battleDefending = false;
+    updateBattleUI();
+
+    if (enemy.fled) return;
+    if (player.hp <= 0) { playerDefeated(); return; }
+
+    setBattleLock(false);
+    resetBattleMenus();
+}
+
+function runEnemyMove(mv) {
+
+    const e = enemy;
+    const guard = battleDefending ? 0.5 : 1;
+    if (mv.once) e.flags[mv.once] = true;
+    logBattle(mv.text || `${e.name}의 ${mv.name}!`);
+
+    if (mv.type !== "status") {
+        const hits = mv.hits || 1, list = [];
+        let total = 0;
+        for (let i = 0; i < hits; i++) {
+            let d = mv.type === "magic"
+                ? Math.round(e.magic * mv.mult) - player.md
+                : Math.round(e.pow * mv.mult) - (player.def + battleDefBonus);
+            d = Math.max(1, Math.ceil(Math.max(1, d) * guard));
+            list.push(d); total += d;
+        }
+        player.hp = Math.max(0, player.hp - total);
+        attackMotion("enemy", mv.type === "magic" ? (mv.fx === "burn" ? "fire" : "burst") : (mv.mult >= 2 ? "cross" : "slash"), hits);
+        playSound(mv.type === "magic" ? "magicHurt" : (mv.mult >= 2 ? "heavy" : "hurt"));
+        showDamageEffect(total, "player");
+        logBattle(hits > 1 ? `${hits}연타! (${list.join(" + ")}) = ${total}의 피해를 받았다.` : `${total}의 피해를 받았다.`);
+        if (battleDefending) logBattle("방어 자세로 피해를 줄였다!");
+    }
+
+    switch (mv.fx) {
+        case "guard": case "dodge": case "counter":
+            e.status[mv.fx] = true;
+            break;
+        case "heal": {
+            const h = Math.round(e.maxHp * mv.heal);
+            e.hp = Math.min(e.maxHp, e.hp + h);
+            playSound("heal");
+            logBattle(`${e.name}의 HP가 ${h} 회복되었다!`);
+            break;
+        }
+        case "drainMp": {
+            const m = Math.min(player.mp, mv.mp);
+            if (m > 0) {
+                player.mp -= m;
+                e.hp = Math.min(e.maxHp, e.hp + Math.round(e.maxHp * mv.heal));
+                logBattle(`MP ${m}을(를) 빼앗겼다! 적이 힘을 되찾았다.`);
+            } else {
+                logBattle("빼앗을 마력이 없다.");
+            }
+            break;
+        }
+        case "burn":
+            player.burn = { turns: 3, dmg: Math.max(2, Math.round(e.magic * 0.12)) };
+            logBattle("🔥 불길이 번졌다! 3턴 동안 화상 피해를 입는다.");
+            break;
+        case "curse":
+            battleAtkBonus = Math.max(-24, battleAtkBonus - 8);
+            battleDefBonus = Math.max(-24, battleDefBonus - 8);
+            break;
+        case "flee":
+            if (Math.random() < 0.6) {
+                logBattle(`${e.name}이(가) 도망쳤다! 보상은 얻지 못했다.`);
+                e.fled = true;
+                setBattleLock(true);
+                setTimeout(showPlaza, 1200);
+            } else {
+                const d = Math.max(1, Math.ceil(Math.max(1, Math.round(e.pow * 1.4) - (player.def + battleDefBonus)) * guard));
+                player.hp = Math.max(0, player.hp - d);
+                playSound("hurt");
+                showDamageEffect(d, "player");
+                logBattle(`도망칠 곳이 없다! ${e.name}이(가) 발악한다! ${d}의 피해를 받았다.`);
+            }
+            break;
+    }
+}
+
+/* ==================================================
+   플레이어 행동 처리 (잠금 / 방어 / 명중)
+================================================== */
+
+let battleLocked = false;
+let battleDefending = false;
+
+function setBattleLock(v) {
+    battleLocked = v;
+    document.getElementById("battleScreen").classList.toggle("locked", v);
+}
+
+function endPlayerTurn(ms) {
+    setBattleLock(true);
+    setTimeout(enemyTurn, ms);
+}
+
+function initBattleState() {
+    Object.assign(enemy, { turn: 0, cycle: 0, last: "", flags: {}, status: {}, forceNext: "", warn: "", fled: false });
+    player.burn = null;
+    battleDefending = false;
+    setBattleLock(false);
+}
+
+function playerDefeated() {
+    setBattleLock(true);
+    player.burn = null;
+    logBattle("쓰러졌다...");
+    setTimeout(() => {
+        alert("전투에서 패배했습니다.");
+        player.hp = Math.max(1, Math.floor(player.maxHp * 0.3));
+        showPlaza();
+    }, 800);
+}
+
+function defendAction() {
+    if (battleLocked) return;
+    resetBattleMenus();
+    battleDefending = true;
+    const gain = Math.min(3, player.maxMp - player.mp);
+    player.mp += gain;
+    playSound("heavy");
+    showHitText("GUARD!");
+    logBattle(`${player.name}은(는) 방어 자세를 취했다! 받는 피해가 줄어든다.` + (gain ? ` MP +${gain}` : ""));
+    updateBattleUI();
+    endPlayerTurn(700);
+}
+
+function hitEnemy(damage, kind, sound, word) {
+
+    const st = enemy.status;
+    attackMotion("player", fxStyleFor(sound), /TWIN/.test(word) ? 2 : /CARNIVAL/.test(word) ? 5 : 1);
+
+    if (st.dodge && kind === "physical" && Math.random() < 0.6) {
+        playSound("hurt");
+        showHitText("MISS!");
+        logBattle(`${enemy.name}이(가) 공격을 피했다!`);
+        return;
+    }
+
+    if (st.guard) {
+        damage = Math.max(1, Math.ceil(damage * 0.5));
+        logBattle("웅크린 몸이 충격을 흡수했다!");
+    }
+
+    let counter = 0;
+    if (st.counter && kind === "physical") {
+        damage = Math.max(1, Math.ceil(damage * 0.7));
+        counter = Math.max(1, Math.round(enemy.pow * 0.7) - (player.def + battleDefBonus));
+        counter = Math.min(counter, player.hp - 1);
+    }
+
+    enemy.hp -= damage;
+    playSound(sound);
+    showDamageEffect(damage, "enemy");
+    showHitText(word);
+    logBattle(`${damage}의 피해를 입혔다.`);
+
+    if (counter > 0) {
+        player.hp -= counter;
+        logBattle(`방패 반격! ${counter}의 피해를 받았다.`);
+    }
+}
+
+function renderBattleStatus() {
+
+    const i = document.getElementById("enemyIntent");
+    const p = document.getElementById("playerStatus");
+    if (!i || !p || !enemy) return;
+
+    const s = enemy.status || {}, t = [];
+    if (enemy.warn) t.push("⚠ " + enemy.warn);
+    if (s.guard) t.push("🛡 웅크림: 받는 피해 감소");
+    if (s.dodge) t.push("💨 회피 태세: 물리 공격이 빗나갈 수 있음 (마법은 적중)");
+    if (s.counter) t.push("⚔ 반격 태세: 물리 공격 시 반격 (마법은 안전)");
+    if (enemy.flags && enemy.flags.rage) t.push("🔥 분노 상태");
+    i.innerHTML = t.join("<br>");
+
+    const q = [];
+    if (player.burn) q.push(`🔥 화상 ${player.burn.turns}턴`);
+    if (battleDefending) q.push("🛡 방어 중");
+    if (battleAtkBonus !== 0) q.push(`${battleAtkBonus > 0 ? "💪 강화" : "☠ 저주"} 공격/방어 ${battleAtkBonus > 0 ? "+" : ""}${battleAtkBonus}`);
+    p.textContent = q.join("   ");
+}
+
+/* ==================================================
+   몬스터 행동 패턴
+================================================== */
+
+const cyc = (e, a) => a[e.cycle++ % a.length];
+
+const ENEMY_AI = {
+
+"슬라임": {
+    hint: "단순하게 몸통박치기를 하지만 가끔 웅크려 방어한다. 체력이 줄면 점액을 흡수해 한 번 회복한다.",
+    moves: {
+        tackle: { name: "몸통박치기", type: "phys", mult: 1 },
+        curl: { type: "status", fx: "guard", text: "슬라임이 몸을 웅크렸다! (받는 피해 감소)" },
+        absorb: { type: "status", fx: "heal", heal: 0.25, once: "absorb", text: "슬라임이 점액을 흡수한다!" }
+    },
+    choose(e) {
+        if (!e.flags.absorb && e.hp <= e.maxHp * 0.4) return "absorb";
+        if (e.last === "curl") return "tackle";
+        return Math.random() < 0.3 ? "curl" : "tackle";
+    }
+},
+
+"고블린": {
+    hint: "찌르기와 이중 찌르기를 번갈아 쓴다. HP가 30% 이하가 되면 겁먹고 도망치려 하니 서둘러 쓰러뜨리자.",
+    moves: {
+        stab: { name: "찌르기", type: "phys", mult: 1 },
+        double: { name: "이중 찌르기", type: "phys", mult: 0.7, hits: 2 },
+        scared: { type: "status", once: "scared", then: "flee", warn: "도망칠 기회를 엿보고 있다! 지금 쓰러뜨려라!", text: "고블린이 겁을 먹고 두리번거린다..." },
+        flee: { type: "status", fx: "flee", text: "고블린이 등을 돌려 달아나려 한다!" }
+    },
+    choose(e) {
+        if (!e.flags.scared && e.hp <= e.maxHp * 0.3) return "scared";
+        return cyc(e, ["stab", "stab", "double"]);
+    }
+},
+
+"오크": {
+    hint: "도끼를 치켜든 다음 턴에 강력한 내려찍기를 한다. 그때 방어하면 피해를 줄일 수 있다. HP 50% 이하에서 분노한다.",
+    rage: { at: 0.5, mult: { pow: 1.25 }, text: "오크가 분노했다! 힘이 올랐다!" },
+    moves: {
+        chop: { name: "도끼질", type: "phys", mult: 1 },
+        raise: { type: "status", then: "smash", warn: "내려찍기가 온다! 방어하자!", text: "오크가 도끼를 높이 치켜든다!" },
+        smash: { name: "내려찍기", type: "phys", mult: 2 }
+    },
+    choose(e) { return cyc(e, e.flags.rage ? ["chop", "raise"] : ["chop", "chop", "raise"]); }
+},
+
+"마법사 고블린": {
+    hint: "마력탄과 마력 흡수를 쓰다가, 마력을 모은 뒤 강력한 화염구를 날린다. 마법방어가 중요하다.",
+    moves: {
+        bolt: { name: "마력탄", type: "magic", mult: 1 },
+        drain: { name: "마력 흡수", type: "magic", mult: 0.6, fx: "drainMp", mp: 8, heal: 0.08 },
+        focus: { type: "status", then: "fire", warn: "강력한 화염구가 날아온다! 방어하자!", text: "마법사 고블린의 지팡이에 마력이 모인다..." },
+        fire: { name: "화염구", type: "magic", mult: 2.2 }
+    },
+    choose(e) { return cyc(e, ["bolt", "drain", "focus"]); }
+},
+
+"강화 고블린": {
+    hint: "연타가 빠르고, 몸을 낮춰 물리 공격을 피하기도 한다. 회피 태세에는 마법이 확실히 통한다.",
+    moves: {
+        flurry: { name: "난도질", type: "phys", mult: 0.7, hits: 3 },
+        evade: { type: "status", fx: "dodge", text: "강화 고블린이 그림자처럼 몸을 낮춘다! (물리 공격 회피 확률 증가)" },
+        heavy: { name: "급소 찌르기", type: "phys", mult: 1.6 }
+    },
+    choose(e) { return cyc(e, ["flurry", "evade", "heavy"]); }
+},
+
+"강화 오크": {
+    hint: "방패를 들면 물리 공격에 반격한다(마법은 안전). 땅을 가르는 강공격을 준비하기도 한다. HP 40% 이하에서 분노한다.",
+    rage: { at: 0.4, mult: { pow: 1.2 }, text: "강화 오크가 포효했다! 힘이 올랐다!" },
+    moves: {
+        chop: { name: "도끼질", type: "phys", mult: 1.1 },
+        shield: { type: "status", fx: "counter", text: "강화 오크가 방패를 들어 올린다! (물리 공격 시 반격)" },
+        brace: { type: "status", then: "quake", warn: "대지가 갈라진다! 방어하자!", text: "강화 오크가 대지를 가를 힘을 모은다..." },
+        quake: { name: "대지 가르기", type: "phys", mult: 2.4 }
+    },
+    choose(e) { return cyc(e, e.flags.rage ? ["chop", "brace"] : ["chop", "shield", "brace"]); }
+},
+
+"드래곤": {
+    hint: "발톱과 꼬리 공격 뒤 숨을 들이마시면 화염 브레스가 온다. 브레스에 맞으면 화상을 입는다. HP 50% 이하에서 더 사나워진다.",
+    rage: { at: 0.5, mult: { pow: 1.15, magic: 1.15 }, text: "드래곤이 포효했다! 불꽃이 거세진다!" },
+    moves: {
+        claw: { name: "발톱", type: "phys", mult: 1 },
+        tail: { name: "꼬리치기", type: "phys", mult: 1.2 },
+        inhale: { type: "status", then: "breath", warn: "화염 브레스가 온다! 방어하자!", text: "드래곤이 숨을 크게 들이마신다!" },
+        breath: { name: "화염 브레스", type: "magic", mult: 2.4, fx: "burn" }
+    },
+    choose(e) { return cyc(e, e.flags.rage ? ["claw", "inhale"] : ["claw", "tail", "inhale"]); }
+},
+
+"마왕": {
+    hint: "다채로운 공격을 쓰며, 어둠을 모은 뒤에는 파멸의 일격이 온다. 쓰러뜨려도 한 번 부활하여 각성(2페이즈)한다. 이때 HP가 전부 회복되고, 저주와 마력 폭주까지 사용한다.",
+    moves: {
+        claw: { name: "암흑의 손톱", type: "phys", mult: 1 },
+        orb: { name: "암흑구", type: "magic", mult: 1.1 },
+        drain: { name: "영혼 흡수", type: "magic", mult: 0.7, fx: "drainMp", mp: 10, heal: 0.02 },
+        ruinCharge: { type: "status", then: "ruin", warn: "파멸의 일격이 온다! 방어하자!", text: "마왕이 어둠을 끌어모은다..." },
+        ruin: { name: "파멸의 일격", type: "phys", mult: 2.2 },
+        wave: { name: "어둠의 파동", type: "magic", mult: 1.5 },
+        triple: { name: "삼연 손톱", type: "phys", mult: 0.7, hits: 3 },
+        flame: { name: "암흑 화염", type: "magic", mult: 1, fx: "burn" },
+        curse: { type: "status", fx: "curse", text: "마왕의 저주! 공격력과 방어력이 크게 떨어진다!" },
+        rampage: { name: "마력 폭주", type: "magic", mult: 0.6, hits: 4 }
+    },
+    choose(e) {
+        return cyc(e, e.phase === 2
+            ? ["wave", "triple", "curse", "flame", "ruinCharge", "rampage"]
+            : ["claw", "orb", "drain", "ruinCharge"]);
+    }
+}
+
+};
+
+
+/* ==================================================
+   분석
+================================================== */
+
+function analyzeEnemy() {
+
+    logBattle(`
+
+[적 분석]
+
+이름:
+${enemy.name}
+
+HP:
+${enemy.hp}/${enemy.maxHp}
+
+힘:
+${enemy.pow}
+
+맷집:
+${enemy.def}
+
+민첩:
+${enemy.spe}
+
+마력:
+${enemy.magic}
+
+마법방어:
+${enemy.md}
+
+[행동 패턴]
+${enemy.ai.hint}
+    `);
+}
+
+
+/* ==================================================
+   도망
+================================================== */
+
+function runAway() {
+    if (battleLocked) return;
+
+    if (
+        enemy.isBoss
+    ) {
+
+        logBattle(
+            "마왕에게서는 도망칠 수 없습니다!"
+        );
+
+        return;
+    }
+
+
+    if (
+        Math.random() < 0.7
+    ) {
+
+        logBattle(
+            "도망쳤다!"
+        );
+        setBattleLock(true);
+
+        setTimeout(
+            showPlaza,
+            500
+        );
+
+    }
+
+    else {
+
+        logBattle(
+            "도망치지 못했다!"
+        );
+
+        endPlayerTurn(500);
+    }
+}
+
+
+/* ==================================================
+   가방
+================================================== */
+
+function showBag() {
+
+    document
+        .getElementById(
+            "battleMenu"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "bagPanel"
+        )
+        .style.display =
+        "block";
+
+
+    document
+        .getElementById(
+            "battleHpCount"
+        )
+        .textContent =
+        player.inventory.hp +
+        "개";
+
+
+    document
+        .getElementById(
+            "battleMpCount"
+        )
+        .textContent =
+        player.inventory.mp +
+        "개";
+
+
+    document
+        .getElementById(
+            "battleBigHpCount"
+        )
+        .textContent =
+        player.inventory.bigHp +
+        "개";
+}
+
+
+function closeBag() {
+
+    document
+        .getElementById(
+            "bagPanel"
+        )
+        .style.display =
+        "none";
+
+    document
+        .getElementById(
+            "battleMenu"
+        )
+        .style.display =
+        "grid";
+}
+
+
+function useBattleItem(item) {
+    if (battleLocked) return;
+
+    if (
+        player.inventory[item] <= 0
+    ) {
+
+        alert(
+            "아이템이 없습니다."
+        );
+
+        return;
+    }
+
+
+    let used = false;
+
+
+    if (
+        item === "hp"
+    ) {
+
+        if (
+            player.hp >=
+            player.maxHp
+        ) {
+
+            alert(
+                "HP가 가득 차 있습니다."
+            );
+
+            return;
+        }
+
+
+        player.hp =
+            Math.min(
+                player.maxHp,
+                player.hp + 30
+            );
+
+        logBattle(
+            "HP 포션 사용! HP +30"
+        );
+
+        playSound(
+            "heal"
+        );
+
+        used = true;
+    }
+
+
+    else if (
+        item === "mp"
+    ) {
+
+        if (
+            player.mp >=
+            player.maxMp
+        ) {
+
+            alert(
+                "MP가 가득 차 있습니다."
+            );
+
+            return;
+        }
+
+
+        player.mp =
+            Math.min(
+                player.maxMp,
+                player.mp + 20
+            );
+
+        logBattle(
+            "MP 포션 사용! MP +20"
+        );
+
+        playSound(
+            "heal"
+        );
+
+        used = true;
+    }
+
+
+    else if (
+        item === "bigHp"
+    ) {
+
+        if (
+            player.hp >=
+            player.maxHp
+        ) {
+
+            alert(
+                "HP가 가득 차 있습니다."
+            );
+
+            return;
+        }
+
+
+        player.hp =
+            Math.min(
+                player.maxHp,
+                player.hp + 70
+            );
+
+        logBattle(
+            "대형 HP 포션 사용! HP +70"
+        );
+
+        playSound(
+            "heal"
+        );
+
+        used = true;
+    }
+
+
+    if (!used) {
+
+        return;
+    }
+
+
+    player.inventory[item]--;
+
+    updateBattleUI();
+
+    closeBag();
+
+
+    /*
+      아이템 사용도 한 턴
+    */
+
+    endPlayerTurn(700);
+}
+
+
+/* ==================================================
+   보상
+================================================== */
+
+function gainReward() {
+    const gold = enemy.reward * (enemy.wanted ? 3 : 1);
+    const exp = enemy.wanted ? 0 : Math.max(1, Math.floor(enemy.reward / 2));
+    player.exp += exp;
+    player.money += gold;
+    if (enemy.wanted) logBattle("★ 지명수배 토벌 완료! (경험치 없음)");
+    else logBattle(`EXP +${exp}`);
+    logBattle(`골드 +${gold}G`);
+    checkLevelUp();
+    setTimeout(showPlaza, 1300);
+}
+
+
+/* ==================================================
+   레벨업
+================================================== */
+
+function checkLevelUp() {
+
+    while (
+        player.exp >=
+        player.nextExp
+    ) {
+
+        player.exp -=
+            player.nextExp;
+
+        player.level++;
+
+        player.nextExp =
+            Math.floor(
+                player.nextExp *
+                1.35
+            );
+
+        player.statPoint += 7;
+
+        player.maxHp += 10;
+
+        player.hp =
+            player.maxHp;
+
+
+        player.maxMp =
+            30 +
+            player.magic *
+            2;
+
+        player.mp =
+            player.maxMp;
+
+
+        playSound(
+            "level"
+        );
+
+
+        logBattle(`
+★ LEVEL UP! ★
+
+Lv.${player.level}
+
+스탯 포인트 +7
+
+최대 HP +10
+
+HP / MP 회복
+        `);
+
+        const newlyUnlocked = (skillSets[player.class] || [])
+            .find(skill => skill.level === player.level);
+        if (newlyUnlocked) {
+            logBattle(`✦ 신규 스킬 해금: ${newlyUnlocked.name}!`);
+            logBattle(`${newlyUnlocked.desc} (MP ${newlyUnlocked.cost})`);
+        }
+
+        if (
+            player.level === 20
+        ) {
+
+            logBattle(
+                "마왕성의 문이 열렸다!"
+            );
+        }
+    }
+}
+
+
+/* ==================================================
+   마왕
+================================================== */
+
+function startDemonKing() {
+
+    if (
+        player.level < 20
+    ) {
+
+        alert(
+            "Lv.20이 되어야 합니다."
+        );
+
+        return;
+    }
+
+
+    gameConfirm("마왕성에 입장하시겠습니까?", startDemonKingNow);
+}
+
+function startDemonKingNow() {
+
+
+    enemy = {
+
+        name: "마왕",
+
+        maxHp: 1200,
+        hp: 1200,
+
+        pow: 45,
+        def: 30,
+        spe: 25,
+
+        magic: 40,
+        md: 35,
+
+        reward: 0,
+
+        phase: 1,
+
+        isBoss: true,
+        ai: ENEMY_AI["마왕"]
+    };
+    initBattleState();
+
+
+    battleLog = "";
+    battleDefBonus = 0;
+    battleAtkBonus = 0;
+
+    showScreen(
+        "battleScreen"
+    );
+
+
+    document
+        .getElementById(
+            "battleTitle"
+        )
+        .textContent =
+        "최종 전투";
+
+
+    document
+        .getElementById(
+            "enemyName"
+        )
+        .textContent =
+        "마왕";
+
+
+    setEnemySprite("마왕");
+
+
+    resetBattleMenus();
+
+    logBattle(
+        "마왕이 나타났다!"
+    );
+
+    logBattle(
+        "최종 전투가 시작된다."
+    );
+
+
+    updateBattleUI();
+
+
+    if (
+        player.spe >=
+        enemy.spe
+    ) {
+
+        logBattle(
+            "먼저 행동합니다."
+        );
+
+    } else {
+
+        logBattle(
+            "마왕이 먼저 행동합니다."
+        );
+
+        endPlayerTurn(700);
+    }
+}
+
+
+/* ==================================================
+   플레이어 스프라이트
+================================================== */
+
+function makePlayerSprite() {
+
+    if (
+        player.class === "기사"
+    ) {
+
+        return `
+          ██
+        ██████
+       ████████
+      ███ ██ ███
+      ██████████
+         ███
+       ███████
+      ███   ███
+     ███     ███
+    ███       ███
+   ███         ███
+        ███
+       █████
+        ███
+        `;
+    }
+
+
+    if (
+        player.class === "마법사"
+    ) {
+
+        return `
+         █████
+        ███████
+       █████████
+      ███████████
+         ███
+        █████
+       ███████
+      ███   ███
+     ███     ███
+    ███       ███
+       ███████
+        █████
+         ███
+        █████
+        `;
+    }
+
+
+    if (
+        player.class === "도적"
+    ) {
+
+        return `
+         █████
+        ███████
+       █████████
+      ███ ███ ███
+      ███████████
+          ██
+        █████
+       ███████
+      ███   ███
+     ███     ███
+    ███       ███
+      ██     ██
+       ██   ██
+        █████
+        `;
+    }
+
+
+    return `
+        ██   ██
+         █████
+       █████████
+      ██  ███  ██
+      ██  ███  ██
+       █████████
+         █████
+        ███████
+       ██ ██ ██
+      ██  ██  ██
+     ██   ██   ██
+         ███
+        █████
+       ██   ██
+    `;
+}
+
+
+/* ==================================================
+   적 스프라이트
+================================================== */
+
+function makeEnemySprite(name) {
+
+    if (
+        name === "마왕" ||
+        name === "각성한 마왕"
+    ) {
+
+        return `
+       ██       ██
+      █████   █████
+     ███████████████
+    ████  █████  ████
+   ███████████████████
+   ███  █████████  ███
+   ███████████████████
+    █████████████████
+      █████████████
+     ██████ ██████
+    ██████  ██████
+   ██████   ██████
+  ██████     ██████
+       ███   ███
+      ███     ███
+        `;
+    }
+
+
+    if (
+        name === "드래곤"
+    ) {
+
+        return `
+          ███     ███
+         █████████████
+        ███████████████
+       ███  ███████  ███
+      ████  ███████  ████
+      ███████████████████
+       █████████████████
+        ███████████████
+        ████  ███  ████
+       ████   ███   ████
+      ████    ███    ████
+     ███      ███      ███
+          ███   ███
+         ███     ███
+        `;
+    }
+
+
+    if (
+        name === "오크" ||
+        name === "강화 오크"
+    ) {
+
+        return `
+        ██████████
+       ████████████
+      ████  ██  ████
+      ████ ████ ████
+      ██████████████
+       ████████████
+         ████████
+        ██████████
+       ████  ████
+      ████    ████
+     ████      ████
+        `;
+    }
+
+
+    if (
+        name === "고블린" ||
+        name === "강화 고블린" ||
+        name === "마법사 고블린"
+    ) {
+
+        return `
+         ████
+        ██████
+       ████████
+      ████  ████
+      ███ ███ ███
+       █████████
+        ███████
+        ███████
+       ███   ███
+      ███     ███
+     ███       ███
+        `;
+    }
+
+
+    return `
+         ████
+       ████████
+      ██████████
+     ███  ██  ███
+     ████████████
+      ██████████
+       ████████
+      ██████████
+     ███      ███
+    ███        ███
+        `;
+}
+
+
+/* ==================================================
+   엔딩
+================================================== */
+
+function showEnding() {
+
+    showScreen(
+        "endingScreen"
+    );
+
+
+    document
+        .getElementById(
+            "endingName"
+        )
+        .textContent =
+        player.name;
+
+
+    document
+        .getElementById(
+            "endingLevel"
+        )
+        .textContent =
+        "Lv." +
+        player.level;
+
+
+    document
+        .getElementById(
+            "endingClass"
+        )
+        .textContent =
+        player.class;
+}
+
+
+/* ==================================================
+   저장 / 이어하기
+================================================== */
+
+const SAVE_KEY = "blackQuestSave_v1";
+
+function saveGame() {
+    try {
+        if (!player.name || !player.class) return;
+        if (document.getElementById("battleScreen").classList.contains("active")) return;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(player));
+    } catch (e) {}
+}
+
+function loadGame() {
+    try {
+        const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (!data || !data.name) return;
+        Object.assign(player, data);
+        player.burn = null;
+        initAudio();
+        showPlaza();
+    } catch (e) {
+        alert("저장 데이터를 불러오지 못했습니다.");
+    }
+}
+
+function deleteSave() {
+    gameConfirm("저장된 진행 상황을 삭제할까요?", () => {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        const box = document.getElementById("saveBox");
+        if (box) box.remove();
+    });
+}
+
+(function hookSave() {
+    ["showPlaza", "addStat", "buyItem"].forEach(name => {
+        const original = window[name];
+        window[name] = function () {
+            const result = original.apply(this, arguments);
+            saveGame();
+            return result;
+        };
+    });
+    document.addEventListener("visibilitychange", saveGame);
+    window.addEventListener("pagehide", saveGame);
+
+    try {
+        const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (data && data.name) {
+            const box = document.createElement("div");
+            box.id = "saveBox";
+            box.className = "box";
+            box.innerHTML =
+                `<button onclick="loadGame()">▶ 이어하기<br><span class="small">${data.name} / ${data.class} / Lv.${data.level}</span></button>` +
+                `<button onclick="deleteSave()" style="min-height:36px;font-size:12px">저장 삭제</button>`;
+            const h1 = document.querySelector("#createScreen h1");
+            h1.insertAdjacentElement("afterend", box);
+        }
+    } catch (e) {}
+})();
+
+
+/* ==================================================
+   64x64 도트 몬스터 스프라이트
+================================================== */
+
+function drawMonster(name) {
+    const S = 64, g = new Uint8Array(S * S);
+    const set = (x, y, v) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < S && y < S) g[y * S + x] = v; };
+    const R = (x, y, w, h, v = 1) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, v); };
+    const Rm = (x, y, w, h, v = 1) => { R(x, y, w, h, v); R(S - x - w, y, w, h, v); };
+    const E = (cx, cy, rx, ry, v = 1) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if (x * x / (rx * rx) + y * y / (ry * ry) <= 1) set(cx + x, cy + y, v); };
+    const Em = (cx, cy, rx, ry, v = 1) => { E(cx, cy, rx, ry, v); E(S - 1 - cx, cy, rx, ry, v); };
+    const Ec = (cy, rx, ry, v = 1) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x < rx; x++) if ((x + .5) * (x + .5) / (rx * rx) + y * y / (ry * ry) <= 1) set(32 + x, cy + y, v); };
+    const P = (p, v = 1) => {
+        const y0 = Math.floor(Math.min(...p.map(q => q[1]))), y1 = Math.ceil(Math.max(...p.map(q => q[1])));
+        for (let y = y0; y <= y1; y++) {
+            const xs = [];
+            for (let i = 0; i < p.length; i++) {
+                const a = p[i], b = p[(i + 1) % p.length];
+                if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]));
+            }
+            xs.sort((m, n) => m - n);
+            for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x <= Math.round(xs[k + 1]); x++) set(x, y, v);
+        }
+    };
+    const Pm = (p, v = 1) => { P(p, v); P(p.map(q => [S - 1 - q[0], q[1]]), v); };
+    const D = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) % 2 === 0 && g[(y + j) * S + x + i]) set(x + i, y + j, 0); };
+
+    switch (name) {
+
+    case "고블린":
+        Pm([[22, 14], [4, 8], [22, 22]]); Ec(18, 12, 11);
+        Rm(24, 15, 4, 3, 0); R(27, 24, 10, 2, 0);
+        Ec(42, 11, 14); Rm(16, 32, 5, 16); Rm(25, 52, 6, 10);
+        R(48, 22, 2, 18); R(45, 38, 8, 2); D(24, 44, 16, 10);
+        break;
+
+    case "마법사 고블린":
+        P([[32, 0], [18, 13], [46, 13]]); R(14, 12, 36, 3); Ec(22, 10, 9);
+        Pm([[22, 22], [10, 18], [22, 26]]); Rm(26, 19, 3, 3, 0); R(29, 27, 6, 1, 0);
+        P([[32, 30], [14, 62], [50, 62]]); Rm(16, 34, 5, 12); R(31, 34, 2, 28, 0); D(16, 52, 32, 10);
+        R(54, 16, 2, 46); E(55, 11, 5, 5); E(55, 11, 2, 2, 0);
+        break;
+
+    case "강화 고블린":
+        Pm([[20, 16], [2, 12], [20, 24]]); Pm([[22, 10], [18, 0], [28, 8]]); Ec(17, 13, 11);
+        R(19, 8, 26, 4); Rm(24, 16, 5, 3, 0); R(26, 23, 12, 3, 0); R(28, 23, 2, 2); R(34, 23, 2, 2);
+        Ec(40, 13, 14); Em(16, 31, 7, 5); Rm(10, 32, 4, 14);
+        R(6, 14, 2, 18); R(56, 14, 2, 18); Rm(24, 52, 6, 10);
+        R(22, 38, 20, 2, 0); D(22, 44, 20, 10);
+        break;
+
+    case "오크":
+    case "강화 오크": {
+        const s = name === "강화 오크";
+        if (s) Pm([[18, 10], [6, 0], [22, 16]]);
+        Ec(16, 14, 12); if (s) R(19, 5, 26, 5);
+        Rm(23, 13, 5, 3, 0); R(25, 22, 14, 4, 0); Rm(26, 21, 2, 5);
+        Em(13, 32, 8, 7); Ec(42, 19, 16); Rm(6, 34, 8, 18); Rm(21, 54, 9, 9);
+        R(14, 46, 36, 2, 0); D(18, 50, 28, 8);
+        if (s) { E(8, 42, 8, 12); R(7, 32, 2, 20, 0); R(1, 40, 14, 2, 0); }
+        R(56, 12, 3, 44); E(55, 17, 6, 8); R(54, 15, 2, 4, 0);
+        break;
+    }
+
+    case "드래곤":
+        Pm([[18, 32], [0, 8], [8, 28], [1, 38], [14, 44]]); D(3, 14, 14, 26);
+        Ec(30, 8, 9); Ec(42, 16, 15); Rm(18, 52, 8, 9);
+        Ec(16, 11, 9); R(27, 20, 10, 7); Pm([[23, 10], [18, 0], [28, 8]]);
+        Rm(24, 14, 4, 2, 0); Rm(28, 22, 1, 2, 0);
+        for (let y = 34; y <= 50; y += 4) R(24, y, 16, 1, 0);
+        R(46, 55, 14, 3); R(58, 48, 3, 10);
+        break;
+
+    case "마왕":
+    case "각성한 마왕":
+        if (name === "각성한 마왕") { Pm([[12, 34], [0, 4], [8, 26], [1, 50], [12, 50]]); Pm([[24, 10], [18, 0], [26, 4]]); }
+        P([[32, 24], [4, 62], [60, 62]]); D(8, 48, 48, 14);
+        Em(12, 28, 7, 5); Pm([[14, 26], [6, 12], [20, 24]]);
+        Ec(38, 10, 9); R(31, 30, 2, 16, 0); Rm(8, 32, 6, 20);
+        Ec(18, 11, 10); Pm([[22, 14], [8, 2], [16, 16]]); R(24, 6, 16, 3);
+        Rm(24, 15, 5, 3, 0); Rm(26, 16, 2, 1);
+        R(26, 23, 12, 3, 0); R(28, 23, 1, 2); R(31, 23, 1, 2); R(34, 23, 1, 2);
+        break;
+
+
+    case "기사":
+        P([[32, 0], [26, 7], [38, 7]]); Ec(15, 11, 10); R(24, 13, 16, 3, 0); R(31, 16, 2, 8, 0);
+        Em(15, 31, 7, 5); Ec(42, 13, 15); R(31, 30, 2, 26, 0); Rm(9, 32, 5, 16); Rm(23, 54, 7, 9);
+        R(19, 46, 26, 2, 0); D(20, 50, 24, 6);
+        R(54, 6, 3, 36); R(49, 42, 13, 3); R(54, 45, 3, 8);
+        E(8, 40, 8, 11); R(7, 32, 2, 16, 0); R(2, 40, 12, 2, 0);
+        break;
+
+    case "마법사":
+        P([[32, 0], [20, 14], [44, 14]]); R(14, 13, 36, 3); E(32, 8, 1, 1, 0);
+        Ec(22, 8, 7); Rm(27, 20, 2, 2, 0); P([[25, 25], [39, 25], [32, 40]]); D(26, 28, 12, 10);
+        P([[32, 32], [12, 62], [52, 62]]); Rm(14, 36, 6, 12); R(24, 46, 16, 2, 0); D(14, 54, 36, 8);
+        R(8, 14, 2, 48); E(9, 10, 6, 6); E(11, 10, 5, 5, 0);
+        break;
+
+    case "도적":
+        P([[32, 26], [12, 60], [52, 60]]); D(14, 48, 36, 12);
+        P([[32, 2], [18, 14], [18, 28], [46, 28], [46, 14]]); E(32, 19, 7, 6, 0);
+        Rm(26, 17, 4, 2, 1); R(25, 22, 14, 5, 1); Ec(42, 10, 13);
+        Rm(14, 34, 4, 14); R(8, 24, 2, 16); R(54, 24, 2, 16); R(5, 38, 8, 2); R(51, 38, 8, 2);
+        R(21, 42, 22, 2, 0); Rm(25, 54, 5, 9);
+        break;
+
+    case "광대":
+        Pm([[28, 12], [16, 2], [6, 12], [10, 16], [18, 10]]); Em(5, 12, 3, 3); Ec(21, 10, 9);
+        Rm(26, 18, 3, 3, 0); E(32, 22, 2, 2, 0); R(26, 26, 12, 2, 0); R(25, 24, 2, 2, 0); R(37, 24, 2, 2, 0);
+        for (let x = 17; x <= 47; x += 5) E(x, 32, 3, 3);
+        Ec(44, 12, 13); Rm(10, 34, 5, 16); Rm(24, 54, 6, 7); Rm(19, 60, 11, 3);
+        for (let y = 38; y <= 50; y += 6) for (let x = 24; x <= 40; x += 8) P([[x, y], [x + 3, y + 3], [x, y + 6], [x - 3, y + 3]], 0);
+        E(52, 12, 3, 3); E(57, 22, 3, 3); E(47, 24, 3, 3);
+        break;
+
+    default: /* 슬라임 */
+        Ec(42, 24, 16); Ec(30, 14, 12); Rm(12, 52, 5, 7);
+        Rm(21, 35, 4, 6, 0); R(27, 46, 10, 2, 0); R(25, 44, 2, 2, 0); R(37, 44, 2, 2, 0);
+        R(22, 26, 5, 1, 0); D(12, 50, 40, 8);
+    }
+    return g;
+}
+
+function setEnemySprite(name) {
+    paintSprite(document.getElementById("enemySprite"), name);
+}
+
+function setPlayerSprite() {
+    const el = document.getElementById("playerSprite");
+    if (el.dataset.cls === player.class && el.firstChild) return;
+    el.dataset.cls = player.class;
+    paintSprite(el, player.class);
+}
+
+function paintSprite(el, name) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const ctx = c.getContext("2d"), img = ctx.createImageData(64, 64), g = drawMonster(name);
+    for (let i = 0; i < g.length; i++) if (g[i]) { img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = img.data[i * 4 + 3] = 255; }
+    ctx.putImageData(img, 0, 0);
+    c.style.cssText = "width:128px;height:128px;image-rendering:pixelated";
+    c.className = idleClass(name);
+    c.style.animationDelay = (-Math.random()).toFixed(2) + "s";
+    el.textContent = "";
+    el.appendChild(c);
+}
+
+
+/* ==================================================
+   공격 모션 / 이펙트
+================================================== */
+
+function fxStyleFor(sound) {
+    const k = lastSkillKey;
+    if (k === "ult_explode") return "explode";
+    if (k === "ult_judgment") return "cross";
+    if (k === "fireball" || k === "meteor") return "fire";
+    if (k === "ice_lance") return "ice";
+    if (player.class === "광대") return "confetti";
+    if (player.class === "도적" && sound !== "magic") return "rogue";
+    return sound === "magic" ? "burst" : sound === "heavy" ? "cross" : "slash";
+}
+
+function attackMotion(attacker, style, n) {
+    const from = document.getElementById(attacker === "player" ? "playerSprite" : "enemySprite");
+    const cls = ["burst", "fire", "ice"].includes(style) ? "cast" : (attacker === "player" ? "lunge-up" : "lunge-down");
+    from.classList.remove("cast", "lunge-up", "lunge-down");
+    void from.offsetWidth;
+    from.classList.add(cls);
+    setTimeout(() => from.classList.remove(cls), 400);
+    spawnFx(attacker === "player" ? "enemy" : "player", attacker === "enemy" && style === "slash" ? "claw" : style, n || 1);
+}
+
+function spawnFx(target, style, n) {
+    const stage = document.querySelector("#battleScreen .battle-stage");
+    const el = document.getElementById(target === "enemy" ? "enemySprite" : "playerSprite");
+    const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const cx = r.left - s.left + r.width / 2, cy = r.top - s.top + r.height / 2;
+    for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+            const rot = (target === "enemy" ? -35 : 35) + (i % 2 ? 70 : 0);
+            playFxAnim(stage, cx + (Math.random() * 24 - 12), cy + (Math.random() * 24 - 12), style, rot);
+            el.classList.remove("recoil"); void el.offsetWidth; el.classList.add("recoil");
+            setTimeout(() => el.classList.remove("recoil"), 320);
+        }, 130 + i * 140);
+    }
+}
+
+/* ---------- 프레임 애니메이션 이펙트 (48x48 도트) ---------- */
+
+const FX_FRAMES = { slash: 8, claw: 10, cross: 13, burst: 12, fire: 12, ice: 11, rogue: 9, confetti: 12 };
+
+function playFxAnim(stage, cx, cy, style, rot) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 48;
+    c.className = "fx";
+    c.style.cssText = `left:${cx}px;top:${cy}px;width:192px;height:192px;transform:translate(-50%,-50%);mix-blend-mode:normal`;
+    stage.appendChild(c);
+    const x = c.getContext("2d");
+    const N = FX_FRAMES[style] || 8;
+    let f = 0;
+    const iv = setInterval(() => {
+        x.clearRect(0, 0, 48, 48);
+        x._d = [];
+        FX_DRAW[style](x, f, N, rot);
+        fxFlush(x);
+        if (++f > N) { clearInterval(iv); c.remove(); }
+    }, 45);
+}
+
+/* 검은 외곽선을 먼저 깔고 색을 칠해 흰 스프라이트 위에서도 잘 보이게 */
+function fxFlush(x) {
+    const d = x._d;
+    x.fillStyle = "#000";
+    d.forEach(([X, Y, s]) => x.fillRect(Math.round(24 + X - s / 2) - 1, Math.round(24 + Y - s / 2) - 1, s + 2, s + 2));
+    d.forEach(([X, Y, s, c]) => { x.fillStyle = c; x.fillRect(Math.round(24 + X - s / 2), Math.round(24 + Y - s / 2), s, s); });
+}
+
+const fxDot = (x, X, Y, s, c) => x._d.push([X, Y, s, c]);
+
+function fxArc(x, f, f0, D, rot, off, w, c) {
+    const p = Math.min(1, (f - f0) / D);
+    if (p <= 0) return;
+    const tail = Math.max(0, (f - f0 - D) / (D * 0.8));
+    if (tail >= 1) return;
+    const cr = Math.cos(rot * Math.PI / 180), sr = Math.sin(rot * Math.PI / 180);
+    for (let s = tail; s <= p; s += 0.015) {
+        const X = -19 + 38 * s, Y = -6 * Math.sin(Math.PI * s) + off;
+        const wd = Math.max(1, Math.round(w * Math.sin(Math.PI * s) * (0.4 + 0.6 * (s - tail) / (p - tail + 0.001))));
+        fxDot(x, X * cr - Y * sr, X * sr + Y * cr, wd, s > p - 0.1 ? "#fff" : c);
+    }
+}
+
+function fxSparks(x, f, f0, n, spd, c) {
+    if (f < f0) return;
+    const t = f - f0;
+    for (let k = 0; k < n; k++) {
+        const a = k * 6.283 / n + 0.5, d = 3 + t * spd + (k % 3) * 2;
+        if (d < 23) fxDot(x, Math.cos(a) * d, Math.sin(a) * d, t < 3 ? 2 : 1, c);
+    }
+}
+
+function fxRing(x, r, th, c) {
+    for (let Y = -24; Y < 24; Y++) for (let X = -24; X < 24; X++)
+        if (Math.abs(Math.hypot(X + .5, Y + .5) - r) <= th / 2) fxDot(x, X + .5, Y + .5, 1, c);
+}
+
+function fxDisk(x, r, c) {
+    for (let Y = -r; Y <= r; Y++) for (let X = -r; X <= r; X++)
+        if (X * X + Y * Y <= r * r) fxDot(x, X, Y, 1, c);
+}
+
+const FX_DRAW = {
+    slash(x, f, N, rot) {
+        fxArc(x, f, 0, 4, rot, 0, 6, "#6fd3ff");
+        fxSparks(x, f, 3, 6, 2.2, "#ffffff");
+    },
+    claw(x, f, N, rot) {
+        [-9, 0, 9].forEach((o, k) => fxArc(x, f, k * 1.5, 4, rot, o, 4, "#ff4b4b"));
+        fxSparks(x, f, 5, 5, 1.8, "#ffd23f");
+    },
+    cross(x, f, N) {
+        fxArc(x, f, 0, 4, 40, 0, 7, "#ffb020");
+        fxArc(x, f, 3, 4, -40, 0, 7, "#ffb020");
+        if (f >= 5) fxRing(x, (f - 5) * 3.5 + 3, Math.max(1, 3 - (f - 5) / 3), "#ff5a3c");
+        fxSparks(x, f, 5, 10, 3, "#fff3a0");
+    },
+    burst(x, f) {
+        if (f < 4) fxDisk(x, 3 + f * 2, "#ffffff");
+        fxRing(x, 2 + f * 2, Math.max(1, 4 - f / 3), "#b36bff");
+        if (f > 2) for (let k = 0; k < 8; k++) {
+            const a = k * 0.785 + f * 0.5, r = (2 + f * 2) * 0.75;
+            fxDot(x, Math.cos(a) * r, Math.sin(a) * r, 2, "#e0b0ff");
+        }
+        if (f < 7) { const L = 9 - f; for (let i = -L; i <= L; i++) { fxDot(x, i, 0, 1, "#ffffff"); fxDot(x, 0, i, 1, "#ffffff"); } }
+    },
+    fire(x, f, N) {
+        if (f < 5) fxDisk(x, 2 + f * 2, "#ffe066");
+        fxRing(x, 2 + f * 2.2, Math.max(1, 4 - f / 3), "#ff6a00");
+        for (let k = 0; k < 14; k++) {
+            if (f - (k % 4) > N - 2) continue;
+            const X = ((k * 7) % 17 - 8) * (1 + f * 0.08);
+            const Y = 8 - f * 2.2 - (k % 5) * 2;
+            fxDot(x, X, Y, f > 7 ? 2 : 3, k % 3 ? "#ff6a00" : "#ffd23f");
+        }
+    },
+    ice(x, f, N) {
+        const L = f < 7 ? f * 3 : (N - f) * 3;
+        for (let k = 0; k < 8; k++) {
+            const a = k * 0.785;
+            for (let d = 3; d < L; d++) fxDot(x, Math.cos(a) * d, Math.sin(a) * d, d < L * 0.6 ? 2 : 1, d > L - 3 ? "#ffffff" : "#8fe3ff");
+        }
+        if (f >= 3) fxRing(x, (f - 3) * 3, 1, "#5ec8ff");
+        fxSparks(x, f, 5, 8, 2, "#ffffff");
+    },
+    rogue(x, f, N, rot) {
+        fxArc(x, f, 0, 3, rot, 0, 4, "#5cff7a");
+        fxArc(x, f, 2, 3, -rot, 0, 4, "#5cff7a");
+        fxSparks(x, f, 4, 6, 2.4, "#c8ff5a");
+    },
+    confetti(x, f) {
+        const pal = ["#ff4b4b", "#ffd23f", "#5cff7a", "#5ec8ff", "#ff7ae6"];
+        if (f < 3) fxDisk(x, 2 + f * 2, "#ffffff");
+        for (let k = 0; k < 18; k++) {
+            const a = k * 0.35, d = 3 + f * (1.6 + (k % 4) * 0.5);
+            const X = Math.cos(a) * d, Y = Math.sin(a) * d + f * f * 0.12;
+            if (Math.abs(X) < 23 && Math.abs(Y) < 23) fxDot(x, X, Y, k % 3 ? 2 : 3, pal[k % 5]);
+        }
+    }
+};
+
+
+/* ==================================================
+   피격음 강화 (타격 노이즈 + 이펙트 타이밍 맞춤)
+================================================== */
+
+const IMPACT = {
+    hit:       { filter: "highpass", freq: 1800, dur: 0.09, vol: 0.22 },
+    heavy:     { filter: "lowpass",  freq: 1000, dur: 0.24, vol: 0.40 },
+    hurt:      { filter: "lowpass",  freq: 700,  dur: 0.16, vol: 0.30 },
+    magicHurt: { filter: "bandpass", freq: 1400, dur: 0.28, vol: 0.18 }
+};
+
+function playSound(type) {
+    const imp = IMPACT[type];
+    if (!imp) { playToneSound(type); return; }
+
+    /* 모션의 타격 지점(약 0.12초 뒤)에 맞춰 재생 */
+    setTimeout(() => {
+        playToneSound(type);
+        try {
+            initAudio();
+            const ctx = audioContext, now = ctx.currentTime;
+            const len = Math.floor(ctx.sampleRate * imp.dur);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+            const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+            src.buffer = buf;
+            f.type = imp.filter;
+            f.frequency.setValueAtTime(imp.freq, now);
+            if (type === "magicHurt") f.frequency.exponentialRampToValueAtTime(300, now + imp.dur);
+            g.gain.setValueAtTime(imp.vol, now);
+            g.gain.exponentialRampToValueAtTime(0.01, now + imp.dur);
+            src.connect(f); f.connect(g); g.connect(ctx.destination);
+            src.start(now);
+        } catch (e) {}
+    }, 120);
+}
+
+
+/* ==================================================
+   사운드 개편: 배경음악(칩튠) + 효과음 + 음소거
+================================================== */
+
+let soundMuted = false;
+try { soundMuted = localStorage.getItem("bq_mute") === "1"; } catch (e) {}
+let audioStarted = false;
+let noiseBuf = null;
+const music = { name: "", step: 0, next: 0, timer: null, gain: null };
+
+const midiHz = n => 440 * Math.pow(2, (n - 69) / 12);
+
+const TRACKS = {
+    town: {
+        bpm: 92, q: [4, 3, 4, 4], chords: [48, 45, 41, 43], drums: false, arp: true,
+        lead: [76,0,72,0,79,0,76,0, 72,0,76,0,81,0,76,0, 77,0,72,0,74,0,77,0, 79,0,74,0,71,0,74,0]
+    },
+    battle: {
+        bpm: 150, q: [3, 4, 4, 4], chords: [45, 41, 43, 40], drums: true, arp: false,
+        lead: [81,0,76,81,84,0,81,76, 77,0,72,77,81,0,77,72, 79,0,74,79,83,0,79,74, 80,0,76,80,83,0,80,76]
+    },
+    boss: {
+        bpm: 168, q: [3, 4, 4, 4], chords: [38, 34, 36, 33], drums: true, arp: false,
+        lead: [74,0,77,74,81,0,77,74, 70,0,74,70,77,0,74,70, 72,0,76,72,79,0,76,72, 73,0,76,73,81,0,76,73]
+    },
+    ending: {
+        bpm: 64, q: [4, 3, 4, 4], chords: [48, 45, 41, 43], drums: false, arp: true,
+        lead: [79,0,0,0,76,0,0,0, 81,0,0,0,76,0,0,0, 77,0,0,0,81,0,0,0, 79,0,0,0,74,0,0,0]
+    }
+};
+
+function tone(midi, type, t, dur, vol, dest) {
+    const ctx = audioContext, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(midiHz(midi), t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + 0.02);
+}
+
+function noiseHit(t, dur, vol, freq, dest) {
+    const ctx = audioContext;
+    if (!noiseBuf) {
+        noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest);
+    s.start(t); s.stop(t + dur + 0.02);
+}
+
+function kick(t, dest) {
+    const ctx = audioContext, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(130, t);
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    g.gain.setValueAtTime(0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + 0.16);
+}
+
+function musicStep() {
+    const T = TRACKS[music.name], ctx = audioContext;
+    if (!T) return;
+    const bpm = T.bpm * (music.name === "boss" && enemy && enemy.phase === 2 ? 1.15 : 1);
+    const dur = 60 / bpm / 2;
+    while (music.next < ctx.currentTime + 0.2) {
+        const t = music.next, i = music.step % 32, bar = (i >> 3) & 3, st = i & 7;
+        const root = T.chords[bar], d = music.gain;
+        const n = T.lead[i];
+        if (n) tone(n, "square", t, dur * (T.drums ? 0.8 : 1.6), 0.07, d);
+        if (T.drums) {
+            tone(root + (st & 1 ? 12 : 0), "triangle", t, dur * 0.9, 0.16, d);
+            if (st === 0 || st === 4) kick(t, d);
+            if (st === 2 || st === 6) noiseHit(t, 0.09, 0.12, 1500, d);
+            noiseHit(t, 0.03, 0.04, 6000, d);
+        } else {
+            if (st === 0 || st === 4) tone(root, "triangle", t, dur * 3.5, 0.18, d);
+            if (T.arp && (st & 1)) tone(root + 24 + [0, T.q[bar], 7, 12][(st >> 1) & 3], "triangle", t, dur * 1.2, 0.05, d);
+        }
+        music.next += dur;
+        music.step++;
+    }
+}
+
+function stopMusic() {
+    clearInterval(music.timer);
+    music.name = "";
+    const g = music.gain;
+    if (g && audioContext) {
+        g.gain.setTargetAtTime(0, audioContext.currentTime, 0.05);
+        setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 500);
+    }
+    music.gain = null;
+}
+
+function startMusic(name) {
+    if (soundMuted || music.name === name) return;
+    stopMusic();
+    initAudio();
+    music.name = name;
+    music.step = 0;
+    music.gain = audioContext.createGain();
+    music.gain.gain.value = 0.5;
+    music.gain.connect(audioContext.destination);
+    music.next = audioContext.currentTime + 0.1;
+    music.timer = setInterval(musicStep, 40);
+}
+
+function musicFor(id) {
+    if (id === "battleScreen") startMusic(enemy && enemy.isBoss ? "boss" : "battle");
+    else if (id === "endingScreen") startMusic("ending");
+    else if (id) startMusic("town");
+}
+
+function musicForCurrent() {
+    const a = document.querySelector(".screen.active");
+    musicFor(a ? a.id : "");
+}
+
+/* 효과음 시퀀스 (레벨업 / 회복 / 승리 / 패배 / 클릭) */
+function seq(notes, step, type, vol) {
+    if (soundMuted) return;
+    initAudio();
+    const t0 = audioContext.currentTime;
+    notes.forEach((n, k) => tone(n, type, t0 + k * step, step * 1.6, vol, audioContext.destination));
+}
+
+const _playSound = playSound;
+playSound = function (type) {
+    if (soundMuted) return;
+    if (type === "level") return seq([72, 76, 79, 84, 88, 91], 0.09, "square", 0.1);
+    if (type === "heal") return seq([84, 88, 91], 0.07, "triangle", 0.12);
+    _playSound(type);
+};
+
+const _showScreen = showScreen;
+showScreen = function (id) {
+    _showScreen(id);
+    if (audioStarted) musicFor(id);
+};
+
+const _gainReward = gainReward;
+gainReward = function () {
+    stopMusic();
+    seq([67, 72, 76, 79, 76, 79, 84], 0.1, "square", 0.1);
+    return _gainReward();
+};
+
+const _playerDefeated = playerDefeated;
+playerDefeated = function () {
+    stopMusic();
+    seq([64, 62, 59, 55, 52], 0.18, "sawtooth", 0.09);
+    return _playerDefeated();
+};
+
+/* 첫 터치 시 오디오 시작 + 버튼 클릭음 */
+document.addEventListener("pointerdown", () => {
+    if (audioStarted) return;
+    audioStarted = true;
+    initAudio();
+    musicForCurrent();
+}, true);
+
+document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("button");
+    if (!b || b.id === "muteBtn" || soundMuted || !audioContext) return;
+    tone(88, "square", audioContext.currentTime, 0.05, 0.05, audioContext.destination);
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopMusic();
+    else if (audioStarted && !soundMuted) musicForCurrent();
+});
+
+/* 음소거 버튼 */
+(function () {
+    const b = document.createElement("button");
+    b.id = "muteBtn";
+    b.style.cssText = "position:fixed;top:8px;right:8px;width:44px;min-height:44px;margin:0;padding:0;font-size:20px;z-index:999;background:#000";
+    const label = () => { b.textContent = soundMuted ? "🔇" : "🔊"; };
+    label();
+    b.onclick = () => {
+        soundMuted = !soundMuted;
+        try { localStorage.setItem("bq_mute", soundMuted ? "1" : "0"); } catch (e) {}
+        label();
+        if (soundMuted) stopMusic();
+        else { audioStarted = true; initAudio(); musicForCurrent(); }
+    };
+    document.body.appendChild(b);
+})();
+
+
+/* ==================================================
+   상태창 회복 / 무기 상점 / 장비 장착
+================================================== */
+
+const STAT_NAME = { maxHp: "최대체력", pow: "힘", def: "맷집", spe: "민첩", magic: "마력", md: "마법방어" };
+
+const WEAPONS = [
+    { key: "k1", cls: "기사", name: "철검", price: 80, bonus: { pow: 4 } },
+    { key: "k2", cls: "기사", name: "강철 장검", price: 250, bonus: { pow: 9, def: 2 } },
+    { key: "k3", cls: "기사", name: "미스릴 대검", price: 600, bonus: { pow: 16, def: 4 } },
+    { key: "m1", cls: "마법사", name: "참나무 지팡이", price: 80, bonus: { magic: 4 } },
+    { key: "m2", cls: "마법사", name: "수정 지팡이", price: 250, bonus: { magic: 9, md: 2 } },
+    { key: "m3", cls: "마법사", name: "현자의 지팡이", price: 600, bonus: { magic: 16, md: 4 } },
+    { key: "t1", cls: "도적", name: "단검", price: 80, bonus: { pow: 3, spe: 2 } },
+    { key: "t2", cls: "도적", name: "쌍날 단검", price: 250, bonus: { pow: 6, spe: 5 } },
+    { key: "t3", cls: "도적", name: "그림자 단도", price: 600, bonus: { pow: 11, spe: 8 } },
+    { key: "c1", cls: "광대", name: "장난감 망치", price: 80, bonus: { pow: 3, magic: 3 } },
+    { key: "c2", cls: "광대", name: "마술봉", price: 250, bonus: { pow: 6, magic: 6 } },
+    { key: "c3", cls: "광대왕의 홀", price: 600, bonus: { pow: 11, magic: 11 } }
+];
+WEAPONS[11].cls = "광대";
+WEAPONS[11].name = "광대왕의 홀";
+
+const weaponOf = key => [...WEAPONS, ...ARMORS].find(w => w.key === key);
+const bonusText = w => Object.keys(w.bonus).map(s => `${STAT_NAME[s]} +${w.bonus[s]}`).join(", ");
+
+function applyWeapon(key, sign) {
+    const w = weaponOf(key);
+    if (!w) return;
+    for (const s in w.bonus) player[s] += sign * w.bonus[s];
+    player.maxMp = 30 + player.magic * 2;
+    player.mp = Math.min(player.mp, player.maxMp);
+    player.hp = Math.min(player.hp, player.maxHp);
+}
+
+function equipWeapon(key) {
+    if (player.weapon) applyWeapon(player.weapon, -1);
+    player.weapon = key || "";
+    if (key) applyWeapon(key, 1);
+    saveGame();
+}
+
+function buyWeapon(key) {
+    const w = weaponOf(key);
+    if (!w) return;
+    if (player.weapons[key]) {
+        if (player.weapon !== key) gameConfirm(`${w.name}을(를) 장착할까요?`, () => { equipWeapon(key); updateShop(); });
+        return;
+    }
+    if (player.money < w.price) { alert("골드가 부족합니다."); return; }
+    player.money -= w.price;
+    player.weapons[key] = true;
+    playSound("level");
+    saveGame();
+    updateShop();
+    gameConfirm(`${w.name}을(를) 구매했습니다! 바로 장착할까요?`, () => { equipWeapon(key); updateShop(); });
+}
+
+function renderShopWeapons() {
+    const el = document.getElementById("shopWeapons");
+    if (!el) return;
+    el.innerHTML = WEAPONS.filter(w => w.cls === player.class).map(w => {
+        const tag = player.weapon === w.key ? " ★장착중" : player.weapons[w.key] ? " (보유)" : "";
+        return `<button onclick="buyWeapon('${w.key}')">${w.name}${tag}<br><span class="small">${w.price}G / ${bonusText(w)}</span></button>`;
+    }).join("");
+}
+
+const _updateShop = updateShop;
+updateShop = function () { _updateShop(); renderShopWeapons(); };
+
+const HEAL = {
+    hp: { stat: "hp", max: "maxHp", amt: 30, label: "HP 포션", unit: "HP" },
+    mp: { stat: "mp", max: "maxMp", amt: 20, label: "MP 포션", unit: "MP" },
+    bigHp: { stat: "hp", max: "maxHp", amt: 70, label: "대형 HP 포션", unit: "HP" }
+};
+
+function useStatusItem(k) {
+    const h = HEAL[k];
+    if (player.inventory[k] <= 0) { alert("아이템이 없습니다."); return; }
+    if (player[h.stat] >= player[h.max]) { alert(`${h.unit}이(가) 이미 가득 찼습니다.`); return; }
+    player.inventory[k]--;
+    player[h.stat] = Math.min(player[h.max], player[h.stat] + h.amt);
+    playSound("heal");
+    saveGame();
+    showStatus();
+}
+
+function renderStatusExtras() {
+    paintSprite(document.getElementById("statusSprite"), player.class);
+
+    document.getElementById("statusHeal").innerHTML =
+        "<h3>회복</h3>" + Object.keys(HEAL).map(k => {
+            const h = HEAL[k];
+            return `<button onclick="useStatusItem('${k}')">${h.label} 사용 (${player.inventory[k]}개)<br><span class="small">${h.unit} +${h.amt}</span></button>`;
+        }).join("");
+
+    const cur = weaponOf(player.weapon);
+    const owned = WEAPONS.filter(w => player.weapons[w.key]);
+    document.getElementById("statusEquip").innerHTML =
+        "<h3>장비</h3><p>무기: <b>" + (cur ? `${cur.name}</b> (${bonusText(cur)})` : "없음</b>") + "</p>" +
+        (owned.length
+            ? owned.map(w => player.weapon === w.key
+                ? `<button onclick="equipWeapon('');showStatus()">${w.name} 해제</button>`
+                : `<button onclick="equipWeapon('${w.key}');showStatus()">${w.name} 장착<br><span class="small">${bonusText(w)}</span></button>`).join("")
+            : '<p class="small">보유한 무기가 없습니다. 상점에서 구매하세요.</p>');
+}
+
+const _showStatus = showStatus;
+showStatus = function () { _showStatus(); renderStatusExtras(); };
+
+
+/* ==================================================
+   방어구 / 최대 체력 스탯
+================================================== */
+
+const ARMORS = [
+    { key: "a1", slot: "armor", name: "가죽 갑옷", price: 70, bonus: { def: 3, maxHp: 10 } },
+    { key: "a2", slot: "armor", name: "사슬 갑옷", price: 220, bonus: { def: 7, maxHp: 25 } },
+    { key: "a3", slot: "armor", name: "판금 갑옷", price: 550, bonus: { def: 13, maxHp: 50 } },
+    { key: "a4", slot: "armor", name: "견습 로브", price: 70, bonus: { md: 3, maxHp: 10 } },
+    { key: "a5", slot: "armor", name: "룬 로브", price: 220, bonus: { md: 7, maxHp: 25 } },
+    { key: "a6", slot: "armor", name: "대마도사의 로브", price: 550, bonus: { md: 13, maxHp: 50 } },
+    { key: "a7", slot: "armor", name: "그림자 망토", price: 220, bonus: { def: 3, md: 3, spe: 4 } }
+];
+
+function equipGear(slot, key) {
+    const cur = player[slot];
+    if (cur) applyWeapon(cur, -1);
+    player[slot] = key || "";
+    if (key) applyWeapon(key, 1);
+    saveGame();
+}
+
+function buyArmor(key) {
+    const a = weaponOf(key);
+    if (!a) return;
+    if (player.armors[key]) {
+        if (player.armor !== key) gameConfirm(`${a.name}을(를) 장착할까요?`, () => { equipGear("armor", key); updateShop(); });
+        return;
+    }
+    if (player.money < a.price) { alert("골드가 부족합니다."); return; }
+    player.money -= a.price;
+    player.armors[key] = true;
+    playSound("level");
+    saveGame();
+    updateShop();
+    gameConfirm(`${a.name}을(를) 구매했습니다! 바로 장착할까요?`, () => { equipGear("armor", key); updateShop(); });
+}
+
+function renderShopArmors() {
+    const el = document.getElementById("shopArmors");
+    if (!el) return;
+    el.innerHTML = ARMORS.map(a => {
+        const tag = player.armor === a.key ? " ★장착중" : player.armors[a.key] ? " (보유)" : "";
+        return `<button onclick="buyArmor('${a.key}')">${a.name}${tag}<br><span class="small">${a.price}G / ${bonusText(a)}</span></button>`;
+    }).join("");
+}
+
+const _updateShop2 = updateShop;
+updateShop = function () { _updateShop2(); renderShopArmors(); };
+
+function renderStatusArmor() {
+    const cur = weaponOf(player.armor);
+    const owned = ARMORS.filter(a => player.armors[a.key]);
+    document.getElementById("statusEquip").innerHTML +=
+        "<p>방어구: <b>" + (cur ? `${cur.name}</b> (${bonusText(cur)})` : "없음</b>") + "</p>" +
+        (owned.length
+            ? owned.map(a => player.armor === a.key
+                ? `<button onclick="equipGear('armor','');showStatus()">${a.name} 해제</button>`
+                : `<button onclick="equipGear('armor','${a.key}');showStatus()">${a.name} 장착<br><span class="small">${bonusText(a)}</span></button>`).join("")
+            : '<p class="small">보유한 방어구가 없습니다. 상점에서 구매하세요.</p>');
+}
+
+const _showStatus2 = showStatus;
+showStatus = function () { _showStatus2(); renderStatusArmor(); };
+
+function addHpStat() {
+    if (player.statPoint <= 0) { alert("스탯 포인트가 없습니다."); return; }
+    player.statPoint--;
+    player.maxHp += 10;
+    player.hp += 10;
+    saveGame();
+    showStatus();
+}
+
+/* ==================================================
+   분석: 육각형 스탯 그래프 (체력/힘/맷집/민첩/마력/마법방어)
+================================================== */
+
+let battleAnalyzed = false;
+
+function clearRadars() {
+    document.querySelectorAll("#battleScreen .radar").forEach(c => c.remove());
+}
+
+function drawRadar(vals, mx, color) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 120;
+    c.className = "radar";
+    c.style.cssText = "position:absolute;width:112px;height:112px;z-index:60;pointer-events:none;background:rgba(0,0,0,.6);border:1px solid #444";
+    const x = c.getContext("2d"), cx = 60, cy = 62, R = 33;
+    const names = ["체력", "힘", "맷집", "민첩", "마력", "마방"];
+    const pt = (i, r) => [cx + Math.sin(i * Math.PI / 3) * r, cy - Math.cos(i * Math.PI / 3) * r];
+    x.lineWidth = 1;
+    x.strokeStyle = "#555";
+    for (let k = 1; k <= 3; k++) {
+        x.beginPath();
+        for (let i = 0; i < 6; i++) { const [p, q] = pt(i, R * k / 3); i ? x.lineTo(p, q) : x.moveTo(p, q); }
+        x.closePath(); x.stroke();
+    }
+    for (let i = 0; i < 6; i++) { const [p, q] = pt(i, R); x.beginPath(); x.moveTo(cx, cy); x.lineTo(p, q); x.stroke(); }
+    x.beginPath();
+    for (let i = 0; i < 6; i++) { const [p, q] = pt(i, R * Math.min(1, vals[i] / mx[i])); i ? x.lineTo(p, q) : x.moveTo(p, q); }
+    x.closePath();
+    x.fillStyle = color + "66"; x.fill();
+    x.strokeStyle = color; x.lineWidth = 2; x.stroke();
+    x.fillStyle = "#fff"; x.font = "10px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    for (let i = 0; i < 6; i++) { const [p, q] = pt(i, R + 15); x.fillText(`${names[i]} ${vals[i]}`, p, q); }
+    return c;
+}
+
+function renderRadars() {
+    const stage = document.querySelector("#battleScreen .battle-stage");
+    if (!stage || !enemy) return;
+    clearRadars();
+    const P = [player.maxHp, player.pow, player.def, player.spe, player.magic, player.md];
+    const E = [enemy.maxHp, enemy.pow, enemy.def, enemy.spe, enemy.magic, enemy.md];
+    const mx = P.map((v, i) => Math.max(v, E[i], 1));
+    const s = stage.getBoundingClientRect();
+    [["enemySprite", E, "#ff5a5a"], ["playerSprite", P, "#5ec8ff"]].forEach(([id, vals, color]) => {
+        const el = document.getElementById(id), box = (el.querySelector("canvas") || el).getBoundingClientRect();
+        const c = drawRadar(vals, mx, color);
+        c.style.left = Math.max(0, Math.min(box.right - s.left + 4, s.width - 114)) + "px";
+        c.style.top = (box.top - s.top + box.height / 2 - 56) + "px";
+        stage.appendChild(c);
+    });
+}
+
+const _analyzeEnemy = analyzeEnemy;
+analyzeEnemy = function () { _analyzeEnemy(); battleAnalyzed = true; renderRadars(); };
+
+const _renderBattleStatus = renderBattleStatus;
+renderBattleStatus = function () { _renderBattleStatus(); if (battleAnalyzed) renderRadars(); };
+
+const _initBattleState = initBattleState;
+initBattleState = function () { _initBattleState(); battleAnalyzed = false; clearRadars(); };
+
+
+/* ==================================================
+   궁극기 (Lv.17 해금 / 전투당 1회 / 컷신)
+================================================== */
+
+let ultUsed = false;
+
+skillSets["기사"].push({ key: "ult_judgment", ult: true, level: 17, cost: 30, minTurn: 3, name: "JUDGMENT BLADE", sub: "심판의 검", color: "#ffd23f",
+    desc: "힘 ×6의 일격 + HP 15% 회복 (3턴 후, 전투당 1회)" });
+skillSets["마법사"].push({ key: "ult_explode", ult: true, level: 17, cost: 40, minTurn: 5, name: "THE EXPLODE", sub: "대폭발", color: "#ff7a2f",
+    desc: "마력 ×9, 마법방어 무시 (5턴 후, 전투당 1회)" });
+skillSets["도적"].push({ key: "ult_shadow", ult: true, level: 17, cost: 28, minTurn: 3, name: "SHADOW CARNIVAL", sub: "그림자 난무", color: "#5cff7a",
+    desc: "민첩 ×1.3의 7연타, 방어력 무시 (3턴 후, 전투당 1회)" });
+skillSets["광대"].push({ key: "ult_finale", ult: true, level: 17, cost: 32, minTurn: 4, name: "GRAND FINALE", sub: "그랜드 피날레", color: "#ff7ae6",
+    desc: "(힘+마력+민첩) ×3의 대폭죽 (4턴 후, 전투당 1회)" });
+
+FX_FRAMES.explode = 14;
+FX_DRAW.explode = function (x, f) {
+    if (f < 5) fxDisk(x, 4 + f * 4, f % 2 ? "#ffffff" : "#ffe066");
+    fxRing(x, 3 + f * 2.6, Math.max(2, 6 - f / 2), "#ff6a00");
+    if (f > 2) fxRing(x, (f - 2) * 2.4, 3, "#ff3b1f");
+    fxSparks(x, f, 2, 16, 2.4, "#ffd23f");
+    for (let k = 0; k < 10; k++) fxDot(x, (k * 9 % 21) - 10, 10 - f * 1.8 - (k % 4) * 3, 3, k % 2 ? "#ff6a00" : "#ffd23f");
+};
+
+function ultLock(skill) {
+    if (ultUsed) return "이번 전투에서는 이미 사용했습니다.";
+    if (enemy && enemy.turn < skill.minTurn) return `전투 시작 후 ${skill.minTurn}턴이 지나야 사용할 수 있습니다. (현재 ${enemy.turn}/${skill.minTurn}턴)`;
+    if (player.mp < skill.cost) return `MP가 부족합니다! (필요 MP: ${skill.cost})`;
+    return "";
+}
+
+function ultSound() {
+    if (soundMuted) return;
+    initAudio();
+    const ctx = audioContext, t0 = ctx.currentTime, d = ctx.destination;
+    for (let k = 0; k < 12; k++) tone(40 + k * 3, "sawtooth", t0 + k * 0.08, 0.14, 0.05, d);
+    kick(t0 + 1.0, d); noiseHit(t0 + 1.0, 0.4, 0.2, 300, d);
+    [60, 64, 67, 72].forEach(n => tone(n, "square", t0 + 1.0, 0.7, 0.07, d));
+    kick(t0 + 2.1, d); noiseHit(t0 + 2.1, 0.9, 0.35, 250, d);
+    [48, 55, 60, 67, 72].forEach(n => tone(n, "sawtooth", t0 + 2.1, 1.0, 0.07, d));
+}
+
+function playUltCutscene(skill, done) {
+    stopMusic();
+    const ov = document.createElement("div");
+    ov.id = "ultCut";
+    ov.style.cssText = `position:fixed;inset:0;z-index:3000;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;--c:${skill.color};transition:opacity .35s`;
+    ov.innerHTML = `<div class="ult-lines"></div><div class="ult-bar top"></div><div class="ult-bar bot"></div>
+        <canvas class="ult-canvas" width="128" height="128"></canvas>
+        <div class="ult-title" style="color:${skill.color}">${skill.name}</div>
+        <div class="ult-sub">${skill.sub}</div><div class="ult-flash"></div>`;
+    document.body.appendChild(ov);
+    const stopAnim = runUltScene(ov.querySelector(".ult-canvas"), skill.scene || player.class);
+    ultSound();
+    const stopFx = ultAtmosphere(ov, skill);
+    let finished = false;
+    const finish = () => {
+        if (finished) return;
+        finished = true;
+        stopAnim();
+        stopFx();
+        ov.style.opacity = "0";
+        setTimeout(() => ov.remove(), 400);
+        done();
+    };
+    ov.onclick = finish;
+    setTimeout(finish, 2900);
+}
+
+function useUltimate(skill) {
+    if (battleLocked) return;
+    const why = ultLock(skill);
+    if (why) { playSound("hurt"); alert(why); return; }
+    lastSkillKey = skill.key;
+    ultUsed = true;
+    player.mp -= skill.cost;
+    resetBattleMenus();
+    setBattleLock(true);
+    playUltCutscene(skill, () => {
+        musicFor("battleScreen");
+        let damage = 0, kind = "physical", sound = "heavy", word = "ULTIMATE!";
+        const halfDef = Math.floor(enemy.def / 2);
+        switch (skill.key) {
+            case "ult_judgment":
+                damage = Math.max(1, Math.round((player.pow + battleAtkBonus) * 6) - halfDef);
+                word = "JUDGMENT!";
+                break;
+            case "ult_explode":
+                damage = Math.max(1, Math.round(player.magic * 9));
+                kind = "magic"; sound = "magic"; word = "THE EXPLODE!";
+                break;
+            case "ult_shadow":
+                damage = 7 * Math.max(1, Math.round(player.spe * 1.3));
+                word = "CARNIVAL!";
+                break;
+            case "ult_finale":
+                damage = Math.max(1, Math.round((player.pow + player.magic + player.spe) * 3) - halfDef);
+                kind = "magic"; sound = "magic"; word = "FINALE!";
+                break;
+        }
+        logBattle(`★ ${player.name}의 궁극기 「${skill.name}」!`);
+        if (skill.key === "ult_judgment") {
+            const h = Math.round(player.maxHp * 0.15);
+            player.hp = Math.min(player.maxHp, player.hp + h);
+            logBattle(`심판의 빛이 감싼다! HP ${h} 회복!`);
+        }
+        hitEnemy(damage, kind, sound, word);
+        logBattle(`MP -${skill.cost}`);
+        updateBattleUI();
+        if (checkEnemyDefeated()) return;
+        endPlayerTurn(1000);
+    });
+}
+
+const _initBattleState2 = initBattleState;
+initBattleState = function () { _initBattleState2(); ultUsed = false; };
+
+
+/* ==================================================
+   캐릭터 아이들 모션 (전투 / 상태창 / 컷신 공통)
+================================================== */
+
+function idleClass(name) {
+    if (name === "슬라임") return "idle-squash";
+    if (name === "드래곤") return "idle-flap";
+    if (name === "마왕") return "idle-float";
+    if (name === "각성한 마왕") return "idle-float idle-aura";
+    if (name === "마법사" || name === "마법사 고블린") return "idle-hover";
+    if (name === "도적" || name === "강화 고블린") return "idle-sneak";
+    if (name === "광대") return "idle-bounce";
+    if (name === "오크" || name === "강화 오크" || name === "기사") return "idle-breathe";
+    return "idle-bob";
+}
+
+
+/* ==================================================
+   전투 선택: 토벌 / 지명수배
+================================================== */
+
+function closeBattleChoice() {
+    const o = document.getElementById("battleChoice");
+    if (o) o.remove();
+}
+
+function showBattleChoice(mode) {
+    closeBattleChoice();
+    const o = document.createElement("div");
+    o.id = "battleChoice";
+    o.style.cssText = "position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto";
+    const scale = 1 + (player.level - 1) * 0.1;
+    let html = '<div class="box" style="width:100%;max-width:420px;margin:auto">';
+    if (mode === "wanted") {
+        html += "<h3>🎯 지명수배 — 토벌 대상 선택</h3><p class='small'>경험치는 얻지 못하지만 골드를 3배로 받습니다.</p>";
+        html += monsters.map(m => {
+            const img = (() => {
+                const c = document.createElement("canvas"); c.width = c.height = 64;
+                const x = c.getContext("2d"), d = x.createImageData(64, 64), g = drawMonster(m.name);
+                for (let i = 0; i < g.length; i++) if (g[i]) d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = d.data[i * 4 + 3] = 255;
+                x.putImageData(d, 0, 0);
+                return c.toDataURL();
+            })();
+            const gold = Math.round(m.reward * scale) * 3;
+            const warn = m.min > player.level ? ` ⚠ 권장 Lv.${m.min}+` : "";
+            return `<button onclick="startWanted('${m.name}')"><img src="${img}" style="width:48px;height:48px;image-rendering:pixelated;vertical-align:middle;margin-right:8px">${m.name}<br><span class="small">골드 ${gold}G (×3) / HP ${Math.round(m.hp * scale)}${warn}</span></button>`;
+        }).join("");
+        html += '<button onclick="showBattleChoice()">← 돌아가기</button>';
+    } else {
+        html += "<h3>전투 선택</h3>";
+        html += '<button onclick="closeBattleChoice();startBattle()">⚔ 토벌<br><span class="small">무작위 몬스터 / 경험치 + 골드</span></button>';
+        html += '<button onclick="showBattleChoice(\'wanted\')">🎯 지명수배<br><span class="small">원하는 몬스터 지명 / 경험치 없음 / 골드 ×3</span></button>';
+        html += '<button onclick="closeBattleChoice()">취소</button>';
+    }
+    o.innerHTML = html + "</div>";
+    document.body.appendChild(o);
+}
+
+function startWanted(name) {
+    closeBattleChoice();
+    startBattle(name);
+}
+
+
+/* ==================================================
+   개발자 캐릭터 (이름 847110711)
+================================================== */
+
+function renderDevPanel() {
+    let p = document.getElementById("devPanel");
+    if (!player.dev) { if (p) p.remove(); return; }
+    if (!p) {
+        p = document.createElement("div");
+        p.id = "devPanel";
+        p.className = "box";
+        document.getElementById("plazaScreen").appendChild(p);
+    }
+    p.innerHTML = `<h3>🛠 개발자 모드</h3>
+        <input id="devLevel" type="number" min="${player.level + 1}" max="99" value="${Math.min(99, player.level + 1)}"
+          style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;background:#000;color:#fff;border:2px solid #fff;margin-bottom:8px">
+        <button onclick="devSetLevel()">레벨 설정 (현재 Lv.${player.level} → 입력값)</button>
+        <button onclick="devGive('money', 10000)">골드 +10000</button>
+        <button onclick="devGive('statPoint', 50)">스탯 포인트 +50</button>`;
+}
+
+function devSetLevel() {
+    const target = Math.min(99, parseInt(document.getElementById("devLevel").value, 10));
+    if (!(target > player.level)) { alert(`현재 레벨(${player.level})보다 높은 값을 입력하세요. (최대 99)`); return; }
+    while (player.level < target) {
+        player.level++;
+        player.nextExp = Math.floor(player.nextExp * 1.35);
+        player.statPoint += 7;
+        player.maxHp += 10;
+    }
+    player.exp = 0;
+    player.maxMp = 30 + player.magic * 2;
+    player.hp = player.maxHp;
+    player.mp = player.maxMp;
+    playSound("level");
+    saveGame();
+    showPlaza();
+}
+
+function devGive(key, amount) {
+    player[key] += amount;
+    playSound("heal");
+    saveGame();
+    showPlaza();
+}
+
+const _showPlaza3 = showPlaza;
+showPlaza = function () { _showPlaza3(); renderDevPanel(); };
+
+
+/* ==================================================
+   궁극기 컷신 애니메이션 (직업별 연출)
+================================================== */
+
+const uDot = (x, c, X, Y, w = 1, h = w) => { x.fillStyle = c; x.fillRect(Math.round(X), Math.round(Y), w, h); };
+const uDisk = (x, c, cx, cy, r) => {
+    x.fillStyle = c; r = Math.max(0, Math.floor(r));
+    for (let y = -r; y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); x.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); }
+};
+const uRing = (x, c, cx, cy, r, th = 2, sy = 1) => {
+    x.fillStyle = c; const n = Math.max(24, Math.round(r * 6));
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283; x.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * sy), th, th); }
+};
+const uLine = (x, c, x0, y0, x1, y1, w = 1) => {
+    x.fillStyle = c; const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    for (let i = 0; i <= n; i++) x.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, w);
+};
+const uPoly = (x, c, p) => {
+    x.fillStyle = c; const ys = p.map(q => q[1]);
+    for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+        const xs = [];
+        for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+        xs.sort((m, n) => m - n);
+        for (let k = 0; k + 1 < xs.length; k += 2) x.fillRect(Math.round(xs[k]), y, Math.max(1, Math.round(xs[k + 1] - xs[k])), 1);
+    }
+};
+function uTint(spr, col) {
+    spr._t = spr._t || {};
+    if (!spr._t[col]) {
+        const c = document.createElement("canvas"); c.width = c.height = 64;
+        const g = c.getContext("2d"); g.drawImage(spr, 0, 0);
+        g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.6; g.fillStyle = col; g.fillRect(0, 0, 64, 64);
+        spr._t[col] = c;
+    }
+    return spr._t[col];
+}
+const UPAL = ["#ff4b4b", "#ffd23f", "#5cff7a", "#5ec8ff", "#ff7ae6"];
+
+const ULT_SCENES = {
+
+"기사"(x, g, spr) {
+    const FY = 110, GOLD = "#ffd23f";
+    if (g >= 21 && g < 30) x.translate((Math.random() - .5) * 5, (Math.random() - .5) * 5);
+    if (g < 9) for (let k = 0; k < 14; k++) { const a = k * 0.9 + g * 0.2, r = 56 * (1 - g / 9) + 4; uDot(x, GOLD, 64 + Math.cos(a) * r, 80 + Math.sin(a) * r * 0.7, 2); }
+    const jump = (g >= 8 && g < 22) ? 46 * Math.sin(Math.PI * (g - 8) / 14) : 0;
+    const sq = g < 8 ? 1 - 0.08 * Math.sin(g / 8 * Math.PI) : (g >= 22 && g < 26 ? 0.88 : 1);
+    uHero(x, spr, 64, FY - jump, 1.3 * (1 + (1 - sq) * 0.6), 1.3 * sq, 0, 1);
+    if (g >= 9) {
+        const tip = g < 13 ? -20 + (g - 9) / 4 * 70 : g < 21 ? 50 + (g - 13) / 8 * 60 : 110;
+        uPoly(x, "#fff", [[59, tip - 62], [69, tip - 62], [67, tip - 8], [64, tip], [61, tip - 8]]);
+        uLine(x, GOLD, 64, tip - 60, 64, tip - 6, 1);
+        uPoly(x, GOLD, [[50, tip - 66], [78, tip - 66], [78, tip - 61], [50, tip - 61]]);
+        uPoly(x, "#fff", [[62, tip - 86], [66, tip - 86], [66, tip - 66], [62, tip - 66]]);
+        if (g < 21) uRing(x, GOLD, 64, tip - 30, 14 + (g % 3) * 2, 1);
+    }
+    if (g >= 21) {
+        const s = (g - 21) * 7;
+        x.globalAlpha = Math.max(0, 1 - (g - 21) / 9); uDot(x, GOLD, 59, 0, 10, FY); x.globalAlpha = 1;
+        uRing(x, GOLD, 64, FY, s, 2, 0.25); uRing(x, "#fff", 64, FY, s * 0.6, 2, 0.25);
+        [-1, 1].forEach(d => uLine(x, GOLD, 64, FY, 64 + d * s, FY + 4, 2));
+        for (let k = 0; k < 12; k++) { const a = k * 0.52, d = (g - 21) * 5; uDot(x, "#fff", 64 + Math.cos(a) * d, FY - Math.abs(Math.sin(a)) * d, 2); }
+    }
+},
+
+"마법사"(x, g, spr) {
+    const FY = 110, O = "#ff7a2f", Y = "#ffd23f", spin = g * 0.12, cy = FY + 2;
+    uRing(x, O, 64, cy, 50, 2, 0.22); uRing(x, Y, 64, cy, 36, 2, 0.22);
+    for (let k = 0; k < 12; k++) { const a = spin + k * 0.5236; uDot(x, Y, 64 + Math.cos(a) * 43, cy + Math.sin(a) * 43 * 0.22, 3); }
+    for (let k = 0; k < 6; k++) {
+        const a = -spin + k * 1.0472, b = -spin + (k + 2) * 1.0472;
+        uLine(x, O, 64 + Math.cos(a) * 36, cy + Math.sin(a) * 8, 64 + Math.cos(b) * 36, cy + Math.sin(b) * 8, 1);
+    }
+    uHero(x, spr, 64, FY - Math.min(1, g / 12) * 14 - Math.sin(g * 0.4) * 2, 1.3, 1.3, 0, 1);
+    if (g < 20) for (let k = 0; k < 16; k++) { const a = k * 0.39 + g * 0.3, r = 52 * (1 - g / 20); uDot(x, k % 2 ? O : Y, 64 + Math.cos(a) * r, 84 + Math.sin(a) * r * 0.6, 2); }
+    let r = 0;
+    if (g >= 4 && g < 20) r = 2 + 22 * ((g - 4) / 16);
+    else if (g >= 20 && g < 25) r = 24 - 14 * ((g - 20) / 5);
+    else if (g >= 25) r = 10 + (g - 25) * 8;
+    if (r > 0) {
+        r += g % 2; const fy = g < 25 ? 34 : 34 + (g - 25) * 2;
+        uDisk(x, "#ff3b1f", 64, fy, r); uDisk(x, O, 64, fy, r * 0.82); uDisk(x, Y, 64, fy, r * 0.6); uDisk(x, "#fff", 64, fy, r * 0.3);
+        if (g >= 25) uRing(x, Y, 64, fy, (g - 25) * 10, 3);
+    }
+},
+
+"도적"(x, g, spr) {
+    const G = "#5cff7a", W = "#fff", st = 4, L = 3.5;
+    const P = [[64, 108], [20, 70], [108, 46], [28, 40], [102, 86], [64, 62], [64, 108]];
+    const pos = t => {
+        if (t <= st) return [64, 108, 0];
+        const s = Math.min(5.999, (t - st) / L), k = Math.floor(s), u = s - k, e = u * u * (3 - 2 * u);
+        return [P[k][0] + (P[k + 1][0] - P[k][0]) * e, P[k][1] + (P[k + 1][1] - P[k][1]) * e, k];
+    };
+    const dirOf = k => Math.sign(P[Math.min(k, 5) + 1][0] - P[Math.min(k, 5)][0]) || 1;
+    const [cx, cy, k0] = pos(g);
+    for (let k = 0; k < 6; k++) {
+        const tEnd = st + (k + 1) * L;
+        if (g < st + k * L) continue;
+        const end = g >= tEnd ? P[k + 1] : [cx, cy], age = g - tEnd;
+        x.globalAlpha = Math.max(0.15, 1 - Math.max(0, age) / 12);
+        uLine(x, G, P[k][0], P[k][1] - 28, end[0], end[1] - 28, 3); uLine(x, W, P[k][0], P[k][1] - 28, end[0], end[1] - 28, 1);
+        x.globalAlpha = 1;
+        if (k < 5 && age >= 0 && age < 7) {
+            const z = 20 * (1 - age / 10), px = P[k + 1][0], py = P[k + 1][1] - 30;
+            x.globalAlpha = 1 - age / 7;
+            uLine(x, G, px - z, py - z, px + z, py + z, 3); uLine(x, G, px + z, py - z, px - z, py + z, 3);
+            uLine(x, W, px - z, py - z, px + z, py + z, 1); uLine(x, W, px + z, py - z, px - z, py + z, 1);
+            x.globalAlpha = 1;
+        }
+    }
+    for (let a = 3; a >= 1; a--) { const q = pos(g - a * 0.8); uHero(x, spr, q[0], q[1], 1, 1, dirOf(q[2]), 0.5 - a * 0.12, G); }
+    uHero(x, spr, cx, cy, 1, 1, dirOf(k0), 1);
+    if (g >= 25) {
+        const p = Math.min(1, (g - 25) / 4);
+        uLine(x, G, 0, 0, 128 * p, 128 * p, 4); uLine(x, G, 128, 0, 128 - 128 * p, 128 * p, 4);
+        uLine(x, W, 0, 0, 128 * p, 128 * p, 1); uLine(x, W, 128, 0, 128 - 128 * p, 128 * p, 1);
+    }
+},
+
+"광대"(x, g, spr) {
+    const FY = 110;
+    const bounce = g < 18 ? Math.abs(Math.sin(g * 0.5)) * 12 : 0;
+    const rot = g >= 16 ? -0.28 * Math.sin(Math.min(1, (g - 16) / 4) * Math.PI / 2) : 0;
+    uHero(x, spr, 64, FY - bounce, 1.3 * (1 + Math.sin(g) * 0.03), 1.3 * (1 - Math.sin(g) * 0.03), rot, 1);
+    if (g >= 8 && g < 30) for (let k = 0; k < 6; k++) for (let t = 0; t < (g - 8) * 1.5 && t < 26; t++) {
+        const ang = k * 1.047 + g * 0.15 + t * 0.28, rad = t * 2.4;
+        uDot(x, UPAL[k % 5], 64 + Math.cos(ang) * rad, 56 + Math.sin(ang) * rad * 0.55, 3);
+    }
+    if (g >= 3 && g < 27) for (let k = 0; k < 5; k++) {
+        const a = g * 0.38 + k * 1.2566, R = 16 + Math.max(0, g - 8) * 0.7;
+        uDisk(x, UPAL[k], 64 + Math.cos(a) * R, 36 + Math.sin(a) * R * 0.45, 4);
+    }
+    if (g >= 20 && g < 28) {
+        const ry = 64 - (g - 20) * 9;
+        uLine(x, "#ffd23f", 64, ry + 24, 64, ry + 4, 2); uDisk(x, "#fff", 64, ry, 3);
+        for (let k = 0; k < 5; k++) uDot(x, UPAL[k], 64 + (Math.random() - .5) * 8, ry + 10 + Math.random() * 20, 2);
+    }
+    if (g >= 27) {
+        [[64, 18, 0], [30, 42, 2], [98, 36, 4]].forEach(([bx, by, d], i) => {
+            const t = g - 27 - d * 0.5; if (t < 0) return;
+            for (let k = 0; k < 14; k++) { const a = k * 0.449 + i; uDot(x, UPAL[(k + i) % 5], bx + Math.cos(a) * (t * 5 + 2), by + Math.sin(a) * (t * 5 + 2) + t * t * 0.25, 3); }
+        });
+        for (let k = 0; k < 20; k++) uDot(x, UPAL[k % 5], (k * 37) % 128, ((k * 53) % 50) + (g - 27) * 7, 3);
+    }
+}
+
+};
+
+function runUltScene(cv, cls) {
+    const x = cv.getContext("2d");
+    x.imageSmoothingEnabled = false;
+    const spr = document.createElement("canvas");
+    spr.width = spr.height = 64;
+    const sg = spr.getContext("2d"), img = sg.createImageData(64, 64), bits = drawMonster(cls);
+    for (let i = 0; i < bits.length; i++) if (bits[i]) img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = img.data[i * 4 + 3] = 255;
+    sg.putImageData(img, 0, 0);
+    const scene = ULT_SCENES[cls] || ULT_SCENES["기사"];
+    let f = 0;
+    const iv = setInterval(() => {
+        x.clearRect(0, 0, 128, 128);
+        x.save();
+        ULT.cls = cls; ULT.g = f;
+        try { (ULT_BG[cls] || (() => {}))(x, f); scene(x, f, spr); (ULT_FG[cls] || (() => {}))(x, f); } catch (e) {}
+        x.restore();
+        f++;
+    }, 62);
+    return () => clearInterval(iv);
+}
+
+
+/* ==================================================
+   직업별 포즈 퍼펫 (팔·무기·몸 기울기가 실제로 움직임)
+================================================== */
+
+const ULT = { cls: "", g: 0 };
+const PD = { crouch: 0, lean: 0, aR: 0.4, aL: 0.4, bR: 0.3, bL: 0.3, wR: 3.1, wL: 3.1, spread: 5 };
+const kp = o => Object.assign({}, PD, o);
+
+function keyPose(K, g) {
+    if (g <= K[0][0]) return kp(K[0][1]);
+    for (let i = 0; i < K.length - 1; i++) {
+        const [g0, A] = K[i], [g1, B] = K[i + 1];
+        if (g <= g1) {
+            const u = (g - g0) / (g1 - g0), a = kp(A), b = kp(B), r = {};
+            for (const k in a) r[k] = a[k] + (b[k] - a[k]) * u;
+            return r;
+        }
+    }
+    return kp(K[K.length - 1][1]);
+}
+
+const POSES = {
+    "기사": [
+        [0, { aR: .5, aL: .6, wR: 2.9, spread: 6 }],
+        [7, { crouch: 7, lean: -.1, aR: 1.3, aL: .9, wR: 3.5, spread: 8 }],
+        [10, { aR: 2.9, aL: 2.6, wR: 3.14, spread: 3 }],
+        [14, { aR: 2.9, aL: 2.6, wR: 3.14, lean: -.1, spread: 3 }],
+        [20, { aR: 1.9, aL: 1.9, wR: 2.4, lean: .25, spread: 4 }],
+        [22, { crouch: 9, aR: 2.2, aL: 2.2, wR: 2.9, lean: .2, spread: 9 }],
+        [40, { crouch: 7, aR: 2.2, aL: 2.2, wR: 2.9, lean: .15, spread: 9 }]
+    ],
+    "마법사": [
+        [0, { aR: .4, aL: .5, wR: 3.0 }],
+        [6, { aR: .4, aL: 2.2, wR: 3.0, lean: -.03 }],
+        [14, { aR: 2.6, aL: 2.9, wR: 3.1, lean: -.06 }],
+        [24, { aR: 2.6, aL: 2.9, wR: 3.1, lean: -.1 }],
+        [27, { aR: 1.8, aL: 2.0, wR: 2.2, lean: .12 }],
+        [40, { aR: 1.8, aL: 2.0, wR: 2.2, lean: .12 }]
+    ],
+    "광대": [
+        [0, { aR: 2.4, aL: 2.4 }],
+        [16, { aR: 2.4, aL: 2.4 }],
+        [19, { lean: .6, crouch: 4, aR: 1.2, aL: 1.2 }],
+        [22, { lean: .6, crouch: 4, aR: 1.2, aL: 1.2 }],
+        [24, { lean: -.1, aR: 2.9, aL: .9 }],
+        [28, { lean: -.1, aR: 2.9, aL: .9 }],
+        [30, { aR: 2.8, aL: 2.8 }],
+        [40, { aR: 2.8, aL: 2.8 }]
+    ]
+};
+
+function posePick(cls, g) {
+    if (cls === "도적") {
+        if (g < 4) return kp({ crouch: 9, lean: .2, aR: 1, aL: 1, wR: 2, wL: 2, spread: 9 });
+        if (g >= 25) return kp({ crouch: 5, lean: .1, aR: 2, aL: 2, wR: 2.4, wL: 2.4, spread: 9 });
+        return kp({ crouch: 2, lean: .5, aR: 1.57, aL: 2.4, wR: 1.57, wL: 2.2, spread: 11 });
+    }
+    return keyPose(POSES[cls] || POSES["기사"], g);
+}
+
+function uHero(x, spr, cx, fy, sx, sy, dir, al, tint) {
+    puppet(x, ULT.cls, cx, fy, posePick(ULT.cls, ULT.g), tint || "#fff", al, dir);
+}
+
+function puppet(x, cls, cx, fy, p, W, al, dir) {
+    const K = "#000";
+    x.save();
+    x.globalAlpha = al;
+    if (cls === "도적" && dir < 0) { x.translate(cx, 0); x.scale(-1, 1); x.translate(-cx, 0); }
+    cx = Math.round(cx); fy = Math.round(fy);
+    const hipY = fy - 20 + p.crouch * 0.4;
+    const sx = cx + Math.sin(p.lean) * 20, sy = hipY - Math.cos(p.lean) * 20;
+    const hx = sx + Math.sin(p.lean) * 10, hy = sy - Math.cos(p.lean) * 10;
+    const arm = (d, a, b) => {
+        const ox = sx + d * 7, oy = sy + 2;
+        const ex = ox + d * Math.sin(a) * 10, ey = oy + Math.cos(a) * 10;
+        return { ox, oy, ex, ey, hx: ex + d * Math.sin(a + b) * 10, hy: ey + Math.cos(a + b) * 10 };
+    };
+    const R = arm(1, p.aR, p.bR), L = arm(-1, p.aL, p.bL);
+    const limb = (A, w) => { uLine(x, W, A.ox, A.oy, A.ex, A.ey, w); uLine(x, W, A.ex, A.ey, A.hx, A.hy, w); uDisk(x, W, A.hx, A.hy, 2); };
+    const legs = () => [-1, 1].forEach(d => {
+        const kx = cx + d * (p.spread * 0.6 + p.crouch * 0.3), ky = (hipY + fy) / 2;
+        uLine(x, W, cx + d * 3, hipY, kx, ky, 5); uLine(x, W, kx, ky, cx + d * p.spread, fy - 2, 5);
+        uDot(x, W, cx + d * p.spread - 2, fy - 2, 6, 3);
+    });
+    const dirW = (d, a) => [d * Math.sin(a), Math.cos(a)];
+    const torso = () => uPoly(x, W, [[sx - 8, sy], [sx + 8, sy], [cx + 6, hipY], [cx - 6, hipY]]);
+
+    if (cls === "기사") {
+        legs(); torso(); uLine(x, K, cx - 6, hipY - 2, cx + 6, hipY - 2, 1);
+        limb(L, 4); limb(R, 4);
+        uDisk(x, W, L.hx - 3, L.hy, 8); uLine(x, K, L.hx - 3, L.hy - 5, L.hx - 3, L.hy + 5, 1); uLine(x, K, L.hx - 8, L.hy, L.hx + 2, L.hy, 1);
+        const [dx, dy] = dirW(1, p.wR);
+        uLine(x, W, R.hx - dx * 3, R.hy - dy * 3, R.hx + dx * 30, R.hy + dy * 30, 3);
+        uLine(x, W, R.hx + dy * 5, R.hy - dx * 5, R.hx - dy * 5, R.hy + dx * 5, 2);
+        uDisk(x, W, sx - 8, sy + 1, 4); uDisk(x, W, sx + 8, sy + 1, 4);
+        uDisk(x, W, hx, hy, 8); uDot(x, K, hx - 6, hy - 2, 12, 3); uLine(x, K, hx, hy + 1, hx, hy + 6, 1);
+        uPoly(x, W, [[hx, hy - 8], [hx - 4, hy - 17], [hx + 5, hy - 13]]);
+    } else if (cls === "마법사") {
+        uPoly(x, W, [[sx - 8, sy], [sx + 8, sy], [cx + 15, fy], [cx - 15, fy]]);
+        uLine(x, K, cx - 6, hipY - 2, cx + 6, hipY - 2, 1); uLine(x, K, cx, hipY, cx, fy, 1);
+        limb(L, 4); limb(R, 4);
+        const [dx, dy] = dirW(1, p.wR);
+        uLine(x, W, R.hx - dx * 10, R.hy - dy * 10, R.hx + dx * 34, R.hy + dy * 34, 2);
+        uDisk(x, W, R.hx + dx * 36, R.hy + dy * 36, 4); uDisk(x, K, R.hx + dx * 36, R.hy + dy * 36, 1);
+        uDisk(x, W, hx, hy, 6); uDot(x, K, hx - 3, hy - 1, 2, 2); uDot(x, K, hx + 2, hy - 1, 2, 2);
+        uPoly(x, W, [[hx - 3, hy + 3], [hx + 3, hy + 3], [hx, hy + 12]]); uDot(x, K, hx - 1, hy + 6, 2, 1);
+        uPoly(x, W, [[hx + p.lean * 8, hy - 26], [hx - 9, hy - 6], [hx + 9, hy - 6]]);
+        uPoly(x, W, [[hx - 12, hy - 7], [hx + 12, hy - 7], [hx + 12, hy - 4], [hx - 12, hy - 4]]);
+    } else if (cls === "도적") {
+        uPoly(x, W, [[sx - 9, sy], [sx + 9, sy], [cx + 12, fy - 4], [cx - 12, fy - 4]]); uLine(x, K, cx, hipY, cx, fy - 6, 1);
+        legs(); limb(L, 3); limb(R, 3);
+        const [rx, ry] = dirW(1, p.wR), [lx, ly] = dirW(-1, p.wL);
+        uLine(x, W, R.hx, R.hy, R.hx + rx * 15, R.hy + ry * 15, 2); uLine(x, W, L.hx, L.hy, L.hx + lx * 15, L.hy + ly * 15, 2);
+        uDisk(x, W, hx, hy, 8); uPoly(x, W, [[hx - 6, hy - 4], [hx + 6, hy - 4], [hx, hy - 15]]);
+        uDisk(x, K, hx, hy + 1, 5); uDot(x, W, hx - 4, hy, 3, 1); uDot(x, W, hx + 1, hy, 3, 1); uDot(x, W, hx - 5, hy + 3, 10, 3);
+    } else {
+        legs(); torso();
+        uPoly(x, K, [[cx, hipY - 14], [cx + 3, hipY - 10], [cx, hipY - 6], [cx - 3, hipY - 10]]);
+        limb(L, 4); limb(R, 4);
+        for (let k = -8; k <= 8; k += 4) uDisk(x, W, sx + k, sy - 1, 3);
+        uDisk(x, W, hx, hy, 7); uDot(x, K, hx - 4, hy - 1, 2, 2); uDot(x, K, hx + 2, hy - 1, 2, 2);
+        uLine(x, K, hx - 3, hy + 3, hx + 3, hy + 3, 1); uDot(x, K, hx - 4, hy + 2, 1, 1); uDot(x, K, hx + 4, hy + 2, 1, 1);
+        uPoly(x, W, [[hx - 6, hy - 5], [hx - 6, hy - 9], [hx - 17, hy - 13], [hx - 15, hy - 6]]);
+        uPoly(x, W, [[hx + 6, hy - 5], [hx + 6, hy - 9], [hx + 17, hy - 13], [hx + 15, hy - 6]]);
+        uDisk(x, W, hx - 17, hy - 13, 2); uDisk(x, W, hx + 17, hy - 13, 2);
+    }
+    x.restore();
+}
+
+
+/* ==================================================
+   게임 내 대화창 (브라우저 alert/confirm이 막힌 환경 대응)
+================================================== */
+
+function gameDialog(msg, yes, withCancel) {
+    const old = document.getElementById("gameDialog");
+    if (old) old.remove();
+    const o = document.createElement("div");
+    o.id = "gameDialog";
+    o.style.cssText = "position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px";
+    const box = document.createElement("div");
+    box.className = "box";
+    box.style.cssText = "width:100%;max-width:380px;margin:0;background:#000;border:3px solid #fff;padding:16px";
+    const p = document.createElement("p");
+    p.style.cssText = "white-space:pre-line;margin:0 0 10px;font-size:16px;line-height:1.5";
+    p.textContent = msg;
+    box.appendChild(p);
+    const close = () => o.remove();
+    const ok = document.createElement("button");
+    ok.textContent = withCancel ? "확인" : "확인";
+    ok.onclick = () => { close(); if (yes) yes(); };
+    box.appendChild(ok);
+    if (withCancel) {
+        const no = document.createElement("button");
+        no.textContent = "취소";
+        no.onclick = close;
+        box.appendChild(no);
+    }
+    o.appendChild(box);
+    document.body.appendChild(o);
+}
+
+function gameConfirm(msg, yes) { gameDialog(msg, yes, true); }
+window.alert = msg => gameDialog(String(msg), null, false);
+
+
+/* ==================================================
+   마왕 2페이즈: 각성 컷신
+================================================== */
+
+function bmpCanvas(name) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d"), d = g.createImageData(64, 64), b = drawMonster(name);
+    for (let i = 0; i < b.length; i++) if (b[i]) d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = d.data[i * 4 + 3] = 255;
+    g.putImageData(d, 0, 0);
+    return c;
+}
+
+ULT_SCENES["__awaken"] = function (x, g) {
+    const S = ULT_SCENES["__awaken"], R = "#ff2a2a", P = "#b36bff";
+    if (!S.a) { S.a = bmpCanvas("마왕"); S.b = bmpCanvas("각성한 마왕"); }
+    if (g >= 16 && g < 28) x.translate((Math.random() - .5) * 6, (Math.random() - .5) * 6);
+    for (let k = 0; k < 18; k++) uDot(x, k % 2 ? R : P, (k * 29 + g * 3) % 128, 120 - ((g * 4 + k * 17) % 90), 2);
+    if (g < 16) {
+        const j = g / 16 * 3;
+        x.save(); x.translate(Math.round((Math.random() - .5) * j * 2), 0);
+        x.drawImage(g >= 12 && g % 2 ? uTint(S.a, R) : S.a, 3, 6, 122, 122);
+        x.restore();
+        uRing(x, R, 64, 70, 10 + g * 3, 2);
+        if (g >= 10) for (let k = 0; k < 4; k++) uLine(x, "#fff", 64, 60, 64 + (Math.random() - .5) * 120, 60 + (Math.random() - .5) * 110, 1);
+    } else {
+        x.drawImage(S.b, 3, 6, 122, 122);
+        uRing(x, R, 64, 70, (g - 16) * 8, 3);
+        uRing(x, "#fff", 64, 70, (g - 16) * 5, 2);
+        if (g < 28) for (let k = 0; k < 3; k++) {
+            let px = 20 + k * 44, py = 0;
+            for (let s = 0; s < 8; s++) {
+                const nx = px + (Math.random() - .5) * 16, ny = py + 14;
+                uLine(x, R, px, py, nx, ny, 2); uLine(x, "#fff", px, py, nx, ny, 1);
+                px = nx; py = ny;
+            }
+        }
+        if (g >= 26) uRing(x, R, 64, 70, 50 + (g % 3) * 2, 2);
+    }
+};
+
+function playAwakening(done) {
+    playUltCutscene({ name: "AWAKENING", sub: "각성한 마왕", color: "#ff2a2a", scene: "__awaken" },
+        () => { musicFor("battleScreen"); done(); });
+}
+
+
+/* ==================================================
+   마왕 부활 (1페이즈 격파 → HP 전회복 각성)
+================================================== */
+
+function reviveBoss() {
+    setBattleLock(true);
+    enemy.hp = 0;
+    updateBattleUI();
+    logBattle("마왕이 쓰러졌다...");
+    logBattle("…그러나 어둠이 마왕을 되살린다!");
+    enemy.phase = 2;
+    enemy.name = "각성한 마왕";
+    enemy.pow = Math.round(enemy.pow * 1.35);
+    enemy.def = Math.round(enemy.def * 1.2);
+    enemy.spe = Math.round(enemy.spe * 1.25);
+    enemy.magic = Math.round(enemy.magic * 1.5);
+    enemy.md = Math.round(enemy.md * 1.3);
+    enemy.cycle = 0; enemy.forceNext = ""; enemy.warn = ""; enemy.status = {};
+    enemy.hp = enemy.maxHp;
+    document.getElementById("enemyName").textContent = enemy.name;
+    setEnemySprite("각성한 마왕");
+    playAwakening(() => {
+        updateBattleUI();
+        logBattle("!!! 마왕이 부활했다 !!!");
+        logBattle("2페이즈가 시작된다! (HP 전회복)");
+        endPlayerTurn(500);
+    });
+}
+
+
+/* ==================================================
+   컷신 연출 강화: 분위기 레이어 / 배경·전경 이펙트
+================================================== */
+
+const ULT_FX = {
+    "기사": { shake: 1330, inv: [1330] },
+    "마법사": { shake: 1700, inv: [1600, 2300] },
+    "도적": { shake: 1550, inv: [1550] },
+    "광대": { shake: 1750, inv: [1750] },
+    "__awaken": { shake: 1000, inv: [1000, 1150] }
+};
+
+function ultAtmosphere(ov, skill) {
+    const key = skill.scene || player.class, cv = ov.querySelector(".ult-canvas");
+    const l2 = document.createElement("div"); l2.className = "ult-lines2";
+    const vg = document.createElement("div"); vg.className = "ult-vig";
+    ov.insertBefore(vg, ov.children[1]); ov.insertBefore(l2, ov.children[1]);
+    const pc = document.createElement("canvas");
+    pc.width = Math.ceil(innerWidth / 4); pc.height = Math.ceil(innerHeight / 4);
+    pc.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;image-rendering:pixelated";
+    ov.appendChild(pc);
+    const px = pc.getContext("2d");
+    const ps = Array.from({ length: 80 }, () => ({ x: Math.random() * pc.width, y: Math.random() * pc.height * 2, v: 0.6 + Math.random() * 1.8, w: Math.random() < 0.3 ? 2 : 1, c: Math.random() < 0.5 ? skill.color : "#fff" }));
+    const iv = setInterval(() => {
+        px.clearRect(0, 0, pc.width, pc.height);
+        ps.forEach(p => {
+            p.y -= p.v; p.x += Math.sin(p.y * 0.1) * 0.4;
+            if (p.y < -2) { p.y = pc.height + 2; p.x = Math.random() * pc.width; }
+            px.fillStyle = p.c; px.fillRect(Math.round(p.x), Math.round(p.y), p.w, p.w);
+        });
+    }, 50);
+    const T = ULT_FX[key] || { shake: 1400, inv: [1400] }, timers = [];
+    timers.push(setTimeout(() => cv.classList.add("shake"), T.shake));
+    T.inv.forEach(ms => timers.push(setTimeout(() => {
+        cv.style.filter = "invert(1)";
+        setTimeout(() => cv.style.filter = "", 70);
+        setTimeout(() => cv.style.filter = "invert(1)", 140);
+        setTimeout(() => cv.style.filter = "", 210);
+    }, ms)));
+    return () => { clearInterval(iv); timers.forEach(clearTimeout); };
+}
+
+function uSpeed(x, g, c) {
+    for (let k = 0; k < 16; k++) {
+        const a = k * 0.3927 + 0.1, r = 78 - ((g * 7 + k * 11) % 60);
+        uLine(x, c, 64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 64 + Math.cos(a) * (r + 12), 64 + Math.sin(a) * (r + 12), 1);
+    }
+}
+
+function uBolt(x, c, x0, y0, x1, y1, seg, jit) {
+    let px = x0, py = y0;
+    for (let s = 1; s <= seg; s++) {
+        const nx = x0 + (x1 - x0) * s / seg + (s < seg ? (Math.random() - .5) * jit * 2 : 0), ny = y0 + (y1 - y0) * s / seg;
+        uLine(x, c, px, py, nx, ny, 2); uLine(x, "#fff", px, py, nx, ny, 1);
+        px = nx; py = ny;
+    }
+}
+
+const ULT_BG = {
+    "기사": (x, g) => { if (g < 21) uSpeed(x, g, "#ffd23f"); },
+    "마법사": (x, g) => {
+        uSpeed(x, g, "#ff7a2f");
+        uRing(x, "#ff7a2f", 64, 112, 62, 2, 0.22);
+        for (let k = 0; k < 16; k++) { const a = -g * 0.09 + k * 0.3927; uDot(x, "#ffd23f", 64 + Math.cos(a) * 56, 112 + Math.sin(a) * 12, 3); }
+        if (g >= 4 && g < 26) { x.globalAlpha = 0.5; for (let k = 0; k < 6; k++) uDot(x, "#ffd23f", 64 + (k - 2.5) * 18, 10 + (g % 4) * 2, 2, 100); x.globalAlpha = 1; }
+    },
+    "도적": (x, g) => { if (g >= 2 && g < 30) { x.globalAlpha = 0.55; x.fillStyle = "#000"; x.fillRect(0, 0, 128, 128); x.globalAlpha = 1; } },
+    "광대": (x, g) => {
+        if (g < 28) { x.globalAlpha = 0.16; uPoly(x, "#fff", [[56, 0], [72, 0], [100, 118], [28, 118]]); x.globalAlpha = 1; }
+        if (g >= 8 && g < 28) for (let k = 0; k < 5; k++) uRing(x, UPAL[k], 64, 100, 52 + k * 4, 2, 0.7);
+    },
+    "__awaken": (x, g) => {
+        if (g >= 12) for (let k = 0; k < 7; k++) {
+            const d = (k - 3) * 22, h = Math.min(40, (g - 12) * 4);
+            uLine(x, "#ff2a2a", 64, 120, 64 + d, 120 - h, 2);
+        }
+    }
+};
+
+const ULT_FG = {
+    "기사": (x, g) => {
+        if (g < 21 || g >= 30) return;
+        x.globalAlpha = 1 - (g - 21) / 9;
+        for (let k = 0; k < 4; k++) uLine(x, "#ffd23f", 0, 20 + k * 30, 128, -10 + k * 30, 2);
+        x.globalAlpha = 1;
+        for (let k = 0; k < 14; k++) { const a = k * 0.45, d = (g - 21) * 4 + 4; uDot(x, k % 2 ? "#fff" : "#ffd23f", 64 + Math.cos(a) * d * 1.6, 110 - Math.abs(Math.sin(a)) * d * 1.4 + (g - 21) * (g - 21) * 0.5, 3); }
+        uRing(x, "#fff", 64, 110, (g - 21) * 10, 2, 0.25);
+    },
+    "마법사": (x, g) => {
+        if (g >= 10 && g < 25) { const rr = 4 + 20 * (Math.min(g, 20) - 4) / 16; for (let k = 0; k < 3; k++) uBolt(x, "#ffd23f", 64, 34, 64 + (Math.random() - .5) * 2 * (rr + 14), 34 + (Math.random() - .5) * 2 * (rr + 14), 3, 4); }
+        if (g >= 25) { uRing(x, "#ff7a2f", 64, 40, (g - 25) * 7, 3); uRing(x, "#fff", 64, 40, Math.max(0, g - 27) * 9, 2); }
+    },
+    "도적": (x, g) => {
+        if (g >= 4 && g < 26) for (let k = 0; k < 6; k++) { const y = Math.random() * 128, xx = Math.random() * 100; uLine(x, "#5cff7a", xx, y, xx + 28, y, 1); }
+        if (g >= 30) {
+            for (let k = 0; k < 6; k++) { const p = Math.min(1, (g - 30 - k * 0.6) / 3); if (p > 0) uLine(x, k % 2 ? "#fff" : "#5cff7a", 10 + k * 20, 0, 40 + k * 12, 128 * p, 2); }
+            uRing(x, "#5cff7a", 64, 64, (g - 30) * 9, 3);
+        }
+    },
+    "광대": (x, g) => {
+        [[30, 24], [98, 26]].forEach(([rx, g0]) => {
+            if (g >= g0 && g < g0 + 6) { const ry = 100 - (g - g0) * 16; uLine(x, "#ffd23f", rx, ry + 20, rx, ry, 2); uDisk(x, "#fff", rx, ry, 2); }
+            if (g >= g0 + 6) { const t = g - g0 - 6; for (let k = 0; k < 16; k++) { const a = k * 0.3927; uDot(x, UPAL[k % 5], rx + Math.cos(a) * (t * 5 + 3), 28 + Math.sin(a) * (t * 5 + 3) + t * t * 0.3, 3); } }
+        });
+    },
+    "__awaken": (x, g) => {
+        if (g < 16) return;
+        const h = Math.min(120, (g - 16) * 10);
+        x.globalAlpha = 0.7;
+        for (let k = 0; k < 3; k++) uDot(x, "#ff2a2a", 16 + k * 48, 118 - h, 5, h);
+        x.globalAlpha = 1;
+        if (g < 19) { uLine(x, "#fff", 0, 52, 128, 52, 2); uLine(x, "#fff", 0, 60, 128, 60, 1); }
+    }
+};
+
+</script>
+
+</body>
+</html>
